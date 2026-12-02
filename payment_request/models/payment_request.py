@@ -241,6 +241,25 @@ class PaymentRequest(models.Model):
             raise UserError('Select the "Debit Account (Our Bank)" on these lines first:\n- %s'
                             % '\n- '.join(missing.mapped(lambda l: l.partner_id.name or '(no vendor)')))
 
+    def _check_payment_journals(self, lines):
+        """Every line that will post a vendor payment needs a bank journal for its Debit A/C."""
+        problems = []
+        for line in lines.filtered(lambda l: l.invoice_id and not l.payment_move_id
+                                   and l.invoice_id.payment_state not in ('paid', 'in_payment', 'reversed')):
+            bank = line.own_bank_id
+            label = line.partner_id.name or '(no vendor)'
+            if not bank:
+                problems.append('%s: select the "Debit A/C"' % label)
+                continue
+            journal, account = bank.pr_payment_accounts()
+            if not journal:
+                problems.append('%s: no bank journal for Debit A/C %s (set "Payment Request Bank '
+                                'Journal" on that bank account)' % (label, bank.display_name))
+            elif not account:
+                problems.append('%s: journal "%s" has no Default Account' % (label, journal.name))
+        if problems:
+            raise UserError('The bank to credit cannot be found:\n- %s' % '\n- '.join(problems))
+
     def action_print_requisition(self):
         """Internal Payment Requisition form (the 'Payment_Request_Form' layout) - any state."""
         self.ensure_one()
@@ -336,6 +355,7 @@ class PaymentRequest(models.Model):
         for rec in self:
             if rec.state != 'approved':
                 raise UserError('Only an Approved request can be marked Forwarded to Bank.')
+            rec._check_payment_journals(rec.line_ids)
             rec._ensure_beftn_ref()
             rec.write({'state': 'bank_forwarded', 'bank_forward_date': fields.Date.context_today(self)})
 
@@ -649,6 +669,13 @@ class PaymentRequestLine(models.Model):
                 default = self._default_own_bank_branch()
                 if default and (not default.bank_id or default.bank_id == rec.own_bank_id.bank_id):
                     rec.own_bank_branch_id = default
+        missing = self.filtered(lambda r: r.own_bank_id and not r.own_bank_id.pr_payment_accounts()[0])
+        if missing:
+            return {'warning': {
+                'title': 'No bank journal',
+                'message': 'No Accounting bank journal is linked to %s. Open the account and set '
+                           '"Payment Request Bank Journal" - otherwise this line cannot be paid.'
+                           % missing[0].own_bank_id.display_name}}
 
     @api.onchange('whvat_amount')
     def _onchange_whvat_amount(self):
@@ -682,11 +709,9 @@ class PaymentRequestLine(models.Model):
         if self.invoice_id.payment_state in ('paid', 'in_payment', 'reversed'):
             raise UserError('Vendor Bill %s is already paid in Accounting.' % self.invoice_id.name)
         company = self.company_id
-        journal = company.pr_journal_id
-        bank_account = company.pr_bank_account_id
-        if not journal or not bank_account:
-            raise UserError('Configure "Payment Request Journal" and "Bank Account" in '
-                            'Settings > Payment Request first.')
+        # the bank credited is the one shown as this line's "Debit A/C" (no fixed company bank)
+        self.request_id._check_payment_journals(self)
+        journal, bank_account = self.own_bank_id.pr_payment_accounts()
         if self.wht_amount and not company.pr_tds_payable_account_id:
             raise UserError('Configure "TDS (WHT) Payable Account" in Settings > Payment Request first.')
         if self.whvat_amount and not company.pr_vds_payable_account_id:

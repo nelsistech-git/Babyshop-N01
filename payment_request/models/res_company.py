@@ -25,11 +25,12 @@ class ResCompany(models.Model):
     # blank; the action will raise a clear message telling you what to
     # configure rather than guessing or posting an incomplete entry.
     # ------------------------------------------------------------------
+    # LEGACY: the credited bank now follows each line's Debit A/C (res.partner.bank.pr_journal_id).
     pr_journal_id = fields.Many2one(
-        'account.journal', string='Payment Request Journal',
+        'account.journal', string='Payment Request Journal (legacy)',
         domain="[('type', 'in', ('bank', 'cash')), ('company_id', '=', id)]")
     pr_bank_account_id = fields.Many2one(
-        'account.account', string='Bank Account (Credited on Payment)',
+        'account.account', string='Bank Account (legacy, not used for payments)',
         domain="[('company_id', '=', id)]")
     pr_tds_payable_account_id = fields.Many2one(
         'account.account', string='TDS (WHT) Payable Account',
@@ -75,6 +76,30 @@ class ResCompany(models.Model):
         """Bangladeshi/Indian digit grouping (last 3 digits, then groups of 2 -
         e.g. 1834000 -> '18,34,000.00'), as used on NBR Mushak forms."""
         return format_bdt_grouped(amount)
+
+    def action_pr_link_bank_journals(self):
+        """Fill "Payment Request Bank Journal" on every own bank account that has none."""
+        self.ensure_one()
+        linked, skipped = [], []
+        for bank in self.env['res.partner.bank'].search([('partner_id', '=', self.partner_id.id)]):
+            if bank.pr_journal_id:
+                continue
+            journal = bank._pr_guess_journal()
+            if journal:
+                bank.pr_journal_id = journal
+                linked.append('%s -> %s' % (bank.display_name, journal.name))
+            else:
+                skipped.append(bank.display_name)
+        message = ''
+        if linked:
+            message += 'Linked:\n' + '\n'.join(linked) + '\n'
+        if skipped:
+            message += 'Select the journal by hand on: ' + ', '.join(skipped)
+        if not message:
+            message = 'Every own bank account already has a bank journal.'
+        return {'type': 'ir.actions.client', 'tag': 'display_notification',
+                'params': {'title': 'Payment Request Bank Journals', 'message': message,
+                           'sticky': bool(skipped), 'type': 'warning' if skipped else 'success'}}
 
     def action_pr_setup_chart_of_accounts(self):
         """Match/link the Payment Request account heads by code then name from the

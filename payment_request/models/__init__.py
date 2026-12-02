@@ -1,5 +1,6 @@
 from . import res_company
 from . import res_bank
+from . import res_partner_bank
 from . import res_config_settings
 from . import payment_request_branch
 from . import payment_request

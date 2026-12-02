@@ -36,3 +36,7 @@ class ResConfigSettings(models.TransientModel):
     def action_pr_setup_chart_of_accounts(self):
         self.ensure_one()
         return self.company_id.action_pr_setup_chart_of_accounts()
+
+    def action_pr_link_bank_journals(self):
+        self.ensure_one()
+        return self.company_id.action_pr_link_bank_journals()

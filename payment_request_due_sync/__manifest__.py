@@ -1,6 +1,6 @@
 {
     'name': 'Payment Requests - Due for Payment',
-    'version': '17.0.1.2.0',
+    'version': '17.0.1.3.0',
     'summary': 'Vendor bills and expenses that fall due appear in a "Due for Payment" window; '
                'select them to create a draft Payment Request.',
     'description': """
@@ -14,6 +14,10 @@ Due for Payment (first window of Payment Requests)
 * Expense reports above BDT 5,000, once approved and unpaid, are synced automatically.
   Up to BDT 5,000 they are paid directly with "Register Payment" in the Expenses module; above
   BDT 5,000 "Register Payment" is blocked and the report must go through a Payment Request.
+* Above BDT 5,000 the expense report's "Post Journal Entries" button is hidden and blocked. The
+  journal entry is created when the Payment Request is marked Paid: Dr Expense / Cr Employee
+  Payable (report posting) and Dr Employee Payable / Cr Bank (payment), reconciled together.
+  Only reports paid by the employee (own account) are handled this way.
 * Once the request is paid (or the bill payment is posted) the row becomes "Paid" and is no
   longer listed in Due for Payment (visible only under the "Paid (history)" filter).
 * The list is refreshed every time the window is opened and by an hourly scheduled action.

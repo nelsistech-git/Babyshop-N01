@@ -10,4 +10,14 @@
             </xpath>
         </field>
     </record>
+    <record id="view_partner_bank_form_pr_journal" model="ir.ui.view">
+        <field name="name">res.partner.bank.form.pr.journal</field>
+        <field name="model">res.partner.bank</field>
+        <field name="inherit_id" ref="base.view_partner_bank_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='acc_number']" position="after">
+                <field name="pr_journal_id" options="{'no_create': True}"/>
+            </xpath>
+        </field>
+    </record>
 </odoo>

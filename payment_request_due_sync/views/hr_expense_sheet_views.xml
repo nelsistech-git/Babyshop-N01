@@ -9,6 +9,10 @@
             <xpath expr="//button[@name='action_register_payment']" position="attributes">
                 <attribute name="invisible" add="requires_payment_request" separator=" or "/>
             </xpath>
+            <!-- Above the limit: the journal entry is created at Mark Paid of the Payment Request -->
+            <xpath expr="//button[@name='action_sheet_move_create']" position="attributes">
+                <attribute name="invisible">requires_payment_request or state != 'approve'</attribute>
+            </xpath>
             <xpath expr="//button[@name='action_register_payment']" position="after">
                 <button name="action_create_payment_request" type="object"
                         string="Send to Payment Request" class="oe_highlight"

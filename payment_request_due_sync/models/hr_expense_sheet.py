@@ -35,16 +35,39 @@ class HrExpenseSheet(models.Model):
                 amount, company.currency_id, company, fields.Date.context_today(self))
         return amount
 
-    @api.depends('total_amount', 'currency_id', 'company_id')
+    @api.depends('total_amount', 'currency_id', 'company_id', 'expense_line_ids.payment_mode')
     def _compute_requires_payment_request(self):
         threshold = get_payment_threshold(self.env)
         for sheet in self:
-            sheet.requires_payment_request = sheet._amount_in_company_currency() > threshold
+            # only reports owed to the employee (paid by employee) are paid through a request
+            sheet.requires_payment_request = (
+                sheet.payment_mode == 'own_account'
+                and sheet._amount_in_company_currency() > threshold)
 
     @api.depends('due_item_ids.request_id')
     def _compute_payment_request_id(self):
         for sheet in self:
             sheet.payment_request_id = sheet.sudo().due_item_ids.request_id[:1]
+
+    def action_approve_expense_sheets(self):
+        res = super().action_approve_expense_sheets()
+        # above the limit: show it in Due for Payment right after approval
+        self.env['payment.due.item'].sudo()._sync()
+        return res
+
+    def action_sheet_move_create(self):
+        """Above the limit the journal entry is NOT posted from Expenses: it is created when
+        the Payment Request is marked Paid."""
+        if not self.env.context.get('pr_allow_sheet_post'):
+            blocked = self.filtered('requires_payment_request')
+            if blocked:
+                raise UserError(_(
+                    'Expense report(s) %(names)s are above BDT %(limit)s. Their journal entry is '
+                    'created automatically when the Payment Request is marked Paid.\n'
+                    'Send them to a Payment Request (Payment Requests > Due for Payment).',
+                    names=', '.join(blocked.mapped('name')),
+                    limit='{:,.0f}'.format(get_payment_threshold(self.env))))
+        return super().action_sheet_move_create()
 
     def action_register_payment(self):
         blocked = self.filtered('requires_payment_request')

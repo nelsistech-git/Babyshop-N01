@@ -8,12 +8,12 @@
         <field name="inherit_id" ref="account.view_move_form"/>
         <field name="priority">400</field>
         <field name="arch" type="xml">
+            <!-- Hide Register Payment button for vendor bills -->
             <xpath expr="//button[@name='action_register_payment']" position="attributes">
                 <attribute name="invisible" add="move_type in ('in_invoice', 'in_receipt')" separator=" or "/>
             </xpath>
-            <xpath expr="//sheet" position="inside">
-                <field name="bill_stage" invisible="1"/>
-            </xpath>
+
+            <!-- Info banner before the sheet -->
             <xpath expr="//sheet" position="before">
                 <div class="alert alert-info mb-0" role="alert"
                      invisible="move_type not in ('in_invoice', 'in_receipt') or state != 'posted' or bill_stage != 'due_for_payment' or payment_state not in ('not_paid', 'partial')">

@@ -38,11 +38,10 @@
                             </setting>
                         </block>
                         <block title="Accounting (Create Vendor Payment)" name="pr_accounting_block">
-                            <setting string="Payment Request Journal">
-                                <field name="pr_journal_id"/>
-                            </setting>
-                            <setting string="Bank Account" help="Credited when a vendor payment is posted.">
-                                <field name="pr_bank_account_id"/>
+                            <setting string="Bank credited on payment"
+                                     help="The bank credited is the one chosen as Debit A/C on each request line. Its journal is set on the bank account (Payment Request Bank Journal).">
+                                <button name="action_pr_link_bank_journals" type="object"
+                                        string="Auto-Link Bank Journals" class="btn-secondary"/>
                             </setting>
                             <setting string="TDS (WHT) Payable Account">
                                 <field name="pr_tds_payable_account_id"/>

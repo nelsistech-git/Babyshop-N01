@@ -123,6 +123,8 @@ class PaymentDueItem(models.Model):
         if 'hr.expense.sheet' in self.env:
             Sheet = self.env['hr.expense.sheet']
             domain = [('state', 'in', ('approve', 'post'))]
+            if 'payment_mode' in Sheet._fields:
+                domain.append(('payment_mode', '=', 'own_account'))
             if 'payment_state' in Sheet._fields:
                 domain.append(('payment_state', 'not in', ('paid', 'in_payment')))
             for sheet in Sheet.search(domain) - claimed_sheets:
