@@ -1,0 +1,16 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_sg_plan_viewer,secure.guard.license.plan viewer,model_secure_guard_license_plan,group_license_viewer,1,0,0,0
+access_sg_plan_manager,secure.guard.license.plan manager,model_secure_guard_license_plan,group_license_manager,1,1,1,1
+access_sg_license_viewer,secure.guard.license viewer,model_secure_guard_license,group_license_viewer,1,0,0,0
+access_sg_license_manager,secure.guard.license manager,model_secure_guard_license,group_license_manager,1,1,0,1
+access_sg_activation_viewer,secure.guard.license.activation viewer,model_secure_guard_license_activation,group_license_viewer,1,0,0,0
+access_sg_activation_manager,secure.guard.license.activation manager,model_secure_guard_license_activation,group_license_manager,1,0,0,0
+access_sg_device_viewer,secure.guard.license.device viewer,model_secure_guard_license_device,group_license_viewer,1,0,0,0
+access_sg_device_manager,secure.guard.license.device manager,model_secure_guard_license_device,group_license_manager,1,1,0,0
+access_sg_log_viewer,secure.guard.license.log viewer,model_secure_guard_license_log,group_license_viewer,1,0,0,0
+access_sg_log_manager,secure.guard.license.log manager,model_secure_guard_license_log,group_license_manager,1,0,0,0
+access_sg_throttle_none,secure.guard.license.throttle no user access,model_secure_guard_license_throttle,group_license_manager,0,0,0,0
+access_sg_dashboard_viewer,secure.guard.license.dashboard viewer,model_secure_guard_license_dashboard,group_license_viewer,1,1,1,1
+access_sg_generate_wizard_manager,secure.guard.license.generate.wizard manager,model_secure_guard_license_generate_wizard,group_license_manager,1,1,1,1
+access_sg_renew_wizard_manager,secure.guard.license.renew.wizard manager,model_secure_guard_license_renew_wizard,group_license_manager,1,1,1,1
+access_sg_reason_wizard_manager,secure.guard.license.reason.wizard manager,model_secure_guard_license_reason_wizard,group_license_manager,1,1,1,1

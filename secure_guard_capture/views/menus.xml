@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_sg_cap_screenshots" name="Screenshots" parent="secure_guard_monitoring.menu_sg_monitoring"
+              sequence="10" action="action_sg_screenshot" groups="group_capture_reviewer"/>
+    <menuitem id="menu_sg_cap_camera" name="Camera Sessions" parent="secure_guard_monitoring.menu_sg_monitoring"
+              sequence="11" action="action_sg_camera" groups="secure_guard_device.group_device_viewer"/>
+    <menuitem id="menu_sg_cap_audit" name="Capture Audit Log" parent="secure_guard_monitoring.menu_sg_monitoring"
+              sequence="12" action="action_sg_capture_audit" groups="secure_guard_device.group_device_viewer"/>
+    <menuitem id="menu_sg_cap_audit_verify" name="Verify Audit Log" parent="secure_guard_monitoring.menu_sg_monitoring"
+              sequence="13" action="action_sg_capture_audit_verify" groups="secure_guard_device.group_device_owner"/>
+</odoo>

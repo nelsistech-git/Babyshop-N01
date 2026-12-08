@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_sg_device_form_monitoring" model="ir.ui.view">
+        <field name="name">secure.guard.device.form.monitoring</field>
+        <field name="model">secure.guard.device</field>
+        <field name="inherit_id" ref="secure_guard_device.view_sg_device_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[@name='policy']" position="after">
+                <page string="Monitoring" name="monitoring">
+                    <group>
+                        <group string="Permitted categories (off by default)">
+                            <field name="mon_session"/>
+                            <field name="mon_app_usage"/>
+                            <field name="mon_domain"/>
+                            <field name="mon_activity"/>
+                            <field name="mon_usb"/>
+                            <field name="mon_network"/>
+                            <field name="mon_alert"/>
+                            <div class="text-muted" colspan="2">
+                                Device health is always reported by an approved computer.
+                                Screen capture and camera sessions are on the next tab (they need
+                                the Secure Guard - Screenshots &amp; Camera module).
+                                Only an owner can turn a category on; a manager can turn it off.
+                            </div>
+                        </group>
+                        <group string="Status">
+                            <field name="mon_collecting"/>
+                            <field name="mon_notice_acked_version"/>
+                            <field name="mon_notice_acked_on"/>
+                            <field name="mon_notice_acked_by"/>
+                            <field name="mon_last_event_at"/>
+                            <button name="action_mon_disable_all" type="object"
+                                    string="Stop all activity reporting" class="btn-secondary"
+                                    groups="secure_guard_device.group_device_manager"
+                                    confirm="Turn off every activity category for this computer?"/>
+                        </group>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

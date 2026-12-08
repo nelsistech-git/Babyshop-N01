@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- The dashboard itself is an OWL client action (static/src/dashboard). -->
+    <record id="action_sg_owner_dashboard" model="ir.actions.client">
+        <field name="name">Owner Dashboard</field>
+        <field name="tag">secure_guard_dashboard.main</field>
+    </record>
+
+    <!-- ============ Dashboard audit ============ -->
+    <record id="view_sg_dash_audit_tree" model="ir.ui.view">
+        <field name="name">secure.guard.dashboard.audit.tree</field>
+        <field name="model">secure.guard.dashboard.audit</field>
+        <field name="arch" type="xml">
+            <tree create="0" edit="0" delete="0">
+                <field name="at"/>
+                <field name="user_id"/>
+                <field name="action"/>
+                <field name="summary"/>
+                <field name="row_count"/>
+                <field name="ip" optional="show"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </tree>
+        </field>
+    </record>
+    <record id="view_sg_dash_audit_form" model="ir.ui.view">
+        <field name="name">secure.guard.dashboard.audit.form</field>
+        <field name="model">secure.guard.dashboard.audit</field>
+        <field name="arch" type="xml">
+            <form create="0" edit="0" delete="0">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="at"/>
+                            <field name="user_id"/>
+                            <field name="action"/>
+                            <field name="summary"/>
+                        </group>
+                        <group>
+                            <field name="row_count"/>
+                            <field name="ip"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <group string="Filters in use"><field name="filters" nolabel="1"/></group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="view_sg_dash_audit_search" model="ir.ui.view">
+        <field name="name">secure.guard.dashboard.audit.search</field>
+        <field name="model">secure.guard.dashboard.audit</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="user_id"/>
+                <field name="summary"/>
+                <filter name="f_export" string="Exports" domain="[('action', '=', 'export')]"/>
+                <filter name="f_view" string="Employee views" domain="[('action', '=', 'employee_view')]"/>
+                <filter name="f_device" string="Computer decisions" domain="[('action', '=', 'device_action')]"/>
+                <filter name="f_session" string="Session revocations" domain="[('action', '=', 'session_revoke')]"/>
+                <group expand="0" string="Group by">
+                    <filter name="g_user" string="User" context="{'group_by': 'user_id'}"/>
+                    <filter name="g_action" string="Action" context="{'group_by': 'action'}"/>
+                    <filter name="g_day" string="Day" context="{'group_by': 'at:day'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="action_sg_dash_audit" model="ir.actions.act_window">
+        <field name="name">Dashboard Audit Log</field>
+        <field name="res_model">secure.guard.dashboard.audit</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+</odoo>

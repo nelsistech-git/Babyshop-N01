@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_sg_camera_tree" model="ir.ui.view">
+        <field name="name">secure.guard.camera.session.tree</field>
+        <field name="model">secure.guard.camera.session</field>
+        <field name="arch" type="xml">
+            <tree create="0" edit="0" delete="0"
+                  decoration-success="state == 'active'" decoration-muted="state in ('cancelled', 'expired')">
+                <field name="requested_at"/>
+                <field name="device_id"/>
+                <field name="employee_id"/>
+                <field name="requested_by_name"/>
+                <field name="state"/>
+                <field name="started_at"/>
+                <field name="ended_at"/>
+                <field name="duration_seconds"/>
+                <field name="ended_by"/>
+            </tree>
+        </field>
+    </record>
+    <record id="view_sg_camera_form" model="ir.ui.view">
+        <field name="name">secure.guard.camera.session.form</field>
+        <field name="model">secure.guard.camera.session</field>
+        <field name="arch" type="xml">
+            <form create="0" edit="0" delete="0">
+                <header>
+                    <button name="action_cancel" type="object" string="Cancel request"
+                            invisible="state not in ('requested', 'offered')"
+                            groups="secure_guard_device.group_device_owner"/>
+                    <button name="action_end" type="object" string="End session now" class="btn-primary"
+                            invisible="state != 'active'"
+                            groups="secure_guard_device.group_device_manager"
+                            confirm="End the camera session now? The indicator on the computer closes."/>
+                    <field name="state" widget="statusbar" statusbar_visible="requested,offered,active,ended"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group string="Request">
+                            <field name="device_id"/>
+                            <field name="employee_id"/>
+                            <field name="requested_by_id"/>
+                            <field name="requested_by_name"/>
+                            <field name="requested_at"/>
+                            <field name="max_seconds"/>
+                        </group>
+                        <group string="Employee's decision">
+                            <field name="offered_at"/>
+                            <field name="decided_at"/>
+                            <field name="consent_account"/>
+                        </group>
+                    </group>
+                    <group string="Reason shown to the employee"><field name="reason" nolabel="1"/></group>
+                    <group string="Session">
+                        <group>
+                            <field name="started_at"/>
+                            <field name="ended_at"/>
+                            <field name="duration_seconds"/>
+                        </group>
+                        <group>
+                            <field name="ended_by"/>
+                            <field name="ended_by_user_id"/>
+                            <field name="end_note"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="view_sg_camera_search" model="ir.ui.view">
+        <field name="name">secure.guard.camera.session.search</field>
+        <field name="model">secure.guard.camera.session</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="employee_id"/>
+                <field name="device_id"/>
+                <field name="requested_by_id"/>
+                <filter name="open" string="Open" domain="[('state', 'in', ('requested', 'offered', 'active'))]"/>
+                <filter name="active" string="Running" domain="[('state', '=', 'active')]"/>
+                <group expand="0" string="Group by">
+                    <filter name="g_state" string="Status" context="{'group_by': 'state'}"/>
+                    <filter name="g_requester" string="Requested by" context="{'group_by': 'requested_by_id'}"/>
+                    <filter name="g_device_id" string="Device" context="{'group_by': 'device_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="action_sg_camera" model="ir.actions.act_window">
+        <field name="name">Camera Sessions</field>
+        <field name="res_model">secure.guard.camera.session</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <record id="view_sg_camera_request_wizard_form" model="ir.ui.view">
+        <field name="name">secure.guard.camera.request.wizard.form</field>
+        <field name="model">secure.guard.camera.request.wizard</field>
+        <field name="arch" type="xml">
+            <form>
+                <group>
+                    <field name="device_id"/>
+                    <field name="employee_id"/>
+                    <field name="seconds"/>
+                    <field name="reason" placeholder="Tell the employee why you need to see the camera (they will read this)."/>
+                </group>
+                <div class="alert alert-info" role="alert">
+                    Nothing starts by itself. The employee sees your name and this reason on the
+                    computer and must choose Allow; a visible indicator stays on screen while the
+                    session runs and can be ended at any time. The request expires after 10 minutes.
+                </div>
+                <footer>
+                    <button name="action_request" type="object" string="Send request" class="btn-primary"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

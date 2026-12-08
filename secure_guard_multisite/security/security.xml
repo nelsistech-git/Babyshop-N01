@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Phase 10 adds no new groups: it reuses the device roles so permissions stay in one place.
+         Viewer reads, Manager edits gateways and reassigns office/employee, Owner edits the
+         deployment profile, exports client configuration and moves devices between licences. -->
+    <record id="rule_deployment_company" model="ir.rule">
+        <field name="name">Deployment: own companies only</field>
+        <field name="model_id" ref="model_secure_guard_deployment"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_vpn_gateway_company" model="ir.rule">
+        <field name="name">VPN gateway: own companies only</field>
+        <field name="model_id" ref="model_secure_guard_vpn_gateway"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_connection_company" model="ir.rule">
+        <field name="name">Connection history: own companies only</field>
+        <field name="model_id" ref="model_secure_guard_connection"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_reassignment_company" model="ir.rule">
+        <field name="name">Reassignment history: own companies only</field>
+        <field name="model_id" ref="model_secure_guard_reassignment"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+</odoo>

@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_sg_device_form_capture" model="ir.ui.view">
+        <field name="name">secure.guard.device.form.capture</field>
+        <field name="model">secure.guard.device</field>
+        <field name="inherit_id" ref="secure_guard_device.view_sg_device_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[@name='monitoring']" position="after">
+                <page string="Screen &amp; camera" name="capture">
+                    <group>
+                        <group string="Screen capture">
+                            <field name="cap_screenshot"/>
+                            <field name="cap_screenshot_interval_min" invisible="not cap_screenshot"/>
+                            <field name="cap_screenshot_interval_effective" invisible="not cap_screenshot"/>
+                            <field name="cap_screenshot_state"/>
+                            <field name="cap_last_screenshot_at"/>
+                            <field name="screenshot_count" groups="secure_guard_capture.group_capture_reviewer"/>
+                            <button name="action_open_screenshots" type="object" string="Open screenshots"
+                                    class="btn-secondary"
+                                    groups="secure_guard_capture.group_capture_reviewer"/>
+                            <button name="action_delete_all_screenshots" type="object"
+                                    string="Delete all screenshots" class="btn-secondary"
+                                    groups="secure_guard_capture.group_capture_reviewer,secure_guard_device.group_device_owner"
+                                    confirm="Delete every stored screenshot of this computer? This is written to the audit log and cannot be undone."/>
+                        </group>
+                        <group string="Camera">
+                            <field name="cap_camera"/>
+                            <field name="cap_camera_state"/>
+                            <field name="camera_open_count"/>
+                            <button name="action_open_camera_request" type="object"
+                                    string="Request camera session…" class="btn-primary"
+                                    invisible="not cap_camera or state != 'approved'"
+                                    groups="secure_guard_device.group_device_owner"/>
+                            <button name="action_open_camera_sessions" type="object"
+                                    string="Camera sessions" class="btn-secondary"/>
+                            <div class="text-muted" colspan="2">
+                                A camera session is never started by the system. It needs your
+                                written request, the employee's Allow on the computer, and shows
+                                a visible indicator until it ends.
+                            </div>
+                        </group>
+                    </group>
+                    <div class="text-muted">
+                        Both need the company switch (Settings &gt; Companies &gt; Secure Guard) and an
+                        acknowledged employee notice. Only an owner can turn them on; a manager can
+                        turn them off. Pictures: reviewers only, every viewing is audited.
+                    </div>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,8 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_sg_mon_notice_viewer,secure.guard.monitor.notice viewer,model_secure_guard_monitor_notice,secure_guard_device.group_device_viewer,1,0,0,0
+access_sg_mon_notice_owner,secure.guard.monitor.notice owner,model_secure_guard_monitor_notice,secure_guard_device.group_device_owner,1,1,1,1
+access_sg_mon_ack_viewer,secure.guard.monitor.notice.ack viewer,model_secure_guard_monitor_notice_ack,secure_guard_device.group_device_viewer,1,0,0,0
+access_sg_mon_app_viewer,secure.guard.monitor.app.usage viewer,model_secure_guard_monitor_app_usage,group_monitor_viewer,1,0,0,0
+access_sg_mon_domain_viewer,secure.guard.monitor.domain.visit viewer,model_secure_guard_monitor_domain_visit,group_monitor_viewer,1,0,0,0
+access_sg_mon_activity_viewer,secure.guard.monitor.activity viewer,model_secure_guard_monitor_activity,group_monitor_viewer,1,0,0,0
+access_sg_mon_event_viewer,secure.guard.monitor.event viewer,model_secure_guard_monitor_event,group_monitor_viewer,1,0,0,0

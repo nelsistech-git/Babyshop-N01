@@ -1,0 +1,8 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_sg_device_viewer,secure.guard.device viewer,model_secure_guard_device,group_device_viewer,1,0,0,0
+access_sg_device_manager,secure.guard.device manager,model_secure_guard_device,group_device_manager,1,1,0,0
+access_sg_device_log_viewer,secure.guard.device.log viewer,model_secure_guard_device_log,group_device_viewer,1,0,0,0
+access_sg_device_health_viewer,secure.guard.device.health viewer,model_secure_guard_device_health,group_device_viewer,1,0,0,0
+access_sg_agent_release_viewer,secure.guard.agent.release viewer,model_secure_guard_agent_release,group_device_viewer,1,0,0,0
+access_sg_agent_release_owner,secure.guard.agent.release owner,model_secure_guard_agent_release,group_device_owner,1,1,1,1
+access_sg_device_reason_wizard_manager,secure.guard.device.reason.wizard manager,model_secure_guard_device_reason_wizard,group_device_manager,1,1,1,1

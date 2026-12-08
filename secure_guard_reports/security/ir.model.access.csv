@@ -1,0 +1,11 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_sg_rep_team_device,secure.guard.device team lead,secure_guard_device.model_secure_guard_device,group_report_team,1,0,0,0
+access_sg_rep_team_app,secure.guard.monitor.app.usage team lead,secure_guard_monitoring.model_secure_guard_monitor_app_usage,group_report_team,1,0,0,0
+access_sg_rep_team_domain,secure.guard.monitor.domain.visit team lead,secure_guard_monitoring.model_secure_guard_monitor_domain_visit,group_report_team,1,0,0,0
+access_sg_rep_team_activity,secure.guard.monitor.activity team lead,secure_guard_monitoring.model_secure_guard_monitor_activity,group_report_team,1,0,0,0
+access_sg_rep_team_event,secure.guard.monitor.event team lead,secure_guard_monitoring.model_secure_guard_monitor_event,group_report_team,1,0,0,0
+access_sg_rep_self_device,secure.guard.device employee,secure_guard_device.model_secure_guard_device,group_report_self,1,0,0,0
+access_sg_rep_self_app,secure.guard.monitor.app.usage employee,secure_guard_monitoring.model_secure_guard_monitor_app_usage,group_report_self,1,0,0,0
+access_sg_rep_self_domain,secure.guard.monitor.domain.visit employee,secure_guard_monitoring.model_secure_guard_monitor_domain_visit,group_report_self,1,0,0,0
+access_sg_rep_self_activity,secure.guard.monitor.activity employee,secure_guard_monitoring.model_secure_guard_monitor_activity,group_report_self,1,0,0,0
+access_sg_rep_self_event,secure.guard.monitor.event employee,secure_guard_monitoring.model_secure_guard_monitor_event,group_report_self,1,0,0,0

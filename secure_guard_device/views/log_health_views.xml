@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_sg_device_log_tree" model="ir.ui.view">
+        <field name="name">secure.guard.device.log.tree</field>
+        <field name="model">secure.guard.device.log</field>
+        <field name="arch" type="xml">
+            <tree create="false" edit="false" delete="false"
+                  decoration-danger="event in ('upload_refused', 'reconnected_after_revoke', 'revoked', 'rejected')">
+                <field name="at"/>
+                <field name="device_id"/>
+                <field name="event"/>
+                <field name="actor_type"/>
+                <field name="actor_user_id"/>
+                <field name="ip"/>
+                <field name="note"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </tree>
+        </field>
+    </record>
+    <record id="view_sg_device_log_search" model="ir.ui.view">
+        <field name="name">secure.guard.device.log.search</field>
+        <field name="model">secure.guard.device.log</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="device_id"/>
+                <field name="event"/>
+                <field name="actor_user_id"/>
+                <field name="ip"/>
+                <filter name="refusals" string="Refused uploads"
+                        domain="[('event', 'in', ('upload_refused', 'reconnected_after_revoke'))]"/>
+                <filter name="decisions" string="Owner decisions"
+                        domain="[('event', 'in', ('approved', 'rejected', 'suspended', 'resumed', 'revoked', 'reinstated'))]"/>
+                <group expand="0" string="Group by">
+                    <filter name="g_event" string="Event" context="{'group_by': 'event'}"/>
+                    <filter name="g_device" string="Computer" context="{'group_by': 'device_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="action_sg_device_log" model="ir.actions.act_window">
+        <field name="name">Device Log</field>
+        <field name="res_model">secure.guard.device.log</field>
+        <field name="view_mode">tree</field>
+    </record>
+
+    <record id="view_sg_device_health_tree" model="ir.ui.view">
+        <field name="name">secure.guard.device.health.tree</field>
+        <field name="model">secure.guard.device.health</field>
+        <field name="arch" type="xml">
+            <tree create="false" edit="false" delete="false"
+                  decoration-warning="disk_free_percent &lt; 15 or pending_reboot">
+                <field name="collected_at"/>
+                <field name="device_id"/>
+                <field name="disk_free_percent"/>
+                <field name="memory_used_percent"/>
+                <field name="cpu_load_percent"/>
+                <field name="uptime_seconds"/>
+                <field name="pending_reboot"/>
+                <field name="os_version" optional="hide"/>
+                <field name="agent_version" optional="hide"/>
+                <field name="delay_seconds" optional="hide"/>
+            </tree>
+        </field>
+    </record>
+    <record id="view_sg_device_health_search" model="ir.ui.view">
+        <field name="name">secure.guard.device.health.search</field>
+        <field name="model">secure.guard.device.health</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="device_id"/>
+                <filter name="low_disk" string="Low disk space (&lt; 15%)" domain="[('disk_free_percent', '&lt;', 15)]"/>
+                <filter name="reboot" string="Reboot pending" domain="[('pending_reboot', '=', True)]"/>
+                <group expand="0" string="Group by">
+                    <filter name="g_device" string="Computer" context="{'group_by': 'device_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="action_sg_device_health" model="ir.actions.act_window">
+        <field name="name">Device Health</field>
+        <field name="res_model">secure.guard.device.health</field>
+        <field name="view_mode">tree</field>
+    </record>
+</odoo>

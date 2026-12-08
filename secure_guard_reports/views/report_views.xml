@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ============ Computer inventory ============ -->
+    <record id="view_sg_rep_device_pivot" model="ir.ui.view">
+        <field name="name">secure.guard.device.report.pivot</field>
+        <field name="model">secure.guard.device</field>
+        <field name="arch" type="xml">
+            <pivot string="Computers" disable_linking="1">
+                <field name="office_id" type="row"/>
+                <field name="display_status" type="col"/>
+            </pivot>
+        </field>
+    </record>
+    <record id="view_sg_rep_device_graph" model="ir.ui.view">
+        <field name="name">secure.guard.device.report.graph</field>
+        <field name="model">secure.guard.device</field>
+        <field name="arch" type="xml">
+            <graph string="Computers" type="bar" stacked="1">
+                <field name="department_id"/>
+                <field name="display_status"/>
+            </graph>
+        </field>
+    </record>
+    <record id="action_sg_rep_device" model="ir.actions.act_window">
+        <field name="name">Computer Inventory</field>
+        <field name="res_model">secure.guard.device</field>
+        <field name="view_mode">graph,pivot,tree,form</field>
+        <field name="search_view_id" ref="secure_guard_device.view_sg_device_search"/>
+    </record>
+
+    <!-- ============ Browser sessions ============ -->
+    <record id="view_sg_rep_session_pivot" model="ir.ui.view">
+        <field name="name">secure.guard.browser.session.report.pivot</field>
+        <field name="model">secure.guard.browser.session</field>
+        <field name="arch" type="xml">
+            <pivot string="Browser sessions" disable_linking="1">
+                <field name="employee_id" type="row"/>
+                <field name="issued_at" interval="day" type="col"/>
+            </pivot>
+        </field>
+    </record>
+    <record id="view_sg_rep_session_graph" model="ir.ui.view">
+        <field name="name">secure.guard.browser.session.report.graph</field>
+        <field name="model">secure.guard.browser.session</field>
+        <field name="arch" type="xml">
+            <graph string="Browser sessions" type="line">
+                <field name="issued_at" interval="day"/>
+            </graph>
+        </field>
+    </record>
+    <record id="action_sg_rep_session" model="ir.actions.act_window">
+        <field name="name">Browser Session Analysis</field>
+        <field name="res_model">secure.guard.browser.session</field>
+        <field name="view_mode">graph,pivot,tree,form</field>
+        <field name="search_view_id" ref="secure_guard_browser.view_sgb_session_search"/>
+    </record>
+</odoo>

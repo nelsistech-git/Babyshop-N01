@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="group_device_viewer" model="res.groups">
+        <field name="name">Device Viewer (read-only)</field>
+        <field name="category_id" ref="secure_guard_license.module_category_secure_guard"/>
+        <field name="implied_ids" eval="[(4, ref('secure_guard_license.group_license_viewer')),
+                                         (4, ref('secure_guard_network.group_office_viewer'))]"/>
+        <field name="comment">Can see registered computers, their status, health and event log.</field>
+    </record>
+
+    <record id="group_device_manager" model="res.groups">
+        <field name="name">Device Manager</field>
+        <field name="category_id" ref="secure_guard_license.module_category_secure_guard"/>
+        <field name="implied_ids" eval="[(4, ref('group_device_viewer')),
+                                         (4, ref('secure_guard_license.group_license_manager')),
+                                         (4, ref('secure_guard_network.group_office_manager'))]"/>
+        <field name="comment">Can assign an employee and an office and SUSPEND a computer (which only ever reduces what it may do). Cannot approve.</field>
+    </record>
+
+    <record id="group_device_owner" model="res.groups">
+        <field name="name">Device Owner (approver)</field>
+        <field name="category_id" ref="secure_guard_license.module_category_secure_guard"/>
+        <field name="implied_ids" eval="[(4, ref('group_device_manager'))]"/>
+        <field name="users" eval="[(4, ref('base.user_root')), (4, ref('base.user_admin'))]"/>
+        <field name="comment">The only role that can approve, reject, resume, revoke or reinstate a computer, and publish agent releases.</field>
+    </record>
+
+    <!-- Tenant isolation: global rules, they apply to every non-superuser. -->
+    <record id="rule_device_company" model="ir.rule">
+        <field name="name">Device: own companies only</field>
+        <field name="model_id" ref="model_secure_guard_device"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_device_log_company" model="ir.rule">
+        <field name="name">Device log: own companies only</field>
+        <field name="model_id" ref="model_secure_guard_device_log"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_device_health_company" model="ir.rule">
+        <field name="name">Device health: own companies only</field>
+        <field name="model_id" ref="model_secure_guard_device_health"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_agent_release_company" model="ir.rule">
+        <field name="name">Agent release: own companies only</field>
+        <field name="model_id" ref="model_secure_guard_agent_release"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+</odoo>

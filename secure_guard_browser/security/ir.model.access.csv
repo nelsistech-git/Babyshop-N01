@@ -1,0 +1,18 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_sgb_user_viewer,secure.guard.browser.user viewer,model_secure_guard_browser_user,group_browser_viewer,1,0,0,0
+access_sgb_user_manager,secure.guard.browser.user manager,model_secure_guard_browser_user,group_browser_manager,1,1,1,1
+access_sgb_access_viewer,secure.guard.browser.access viewer,model_secure_guard_browser_access,group_browser_viewer,1,0,0,0
+access_sgb_access_manager,secure.guard.browser.access manager,model_secure_guard_browser_access,group_browser_manager,1,1,1,1
+access_sgb_session_viewer,secure.guard.browser.session viewer,model_secure_guard_browser_session,group_browser_viewer,1,0,0,0
+access_sgb_session_manager,secure.guard.browser.session manager,model_secure_guard_browser_session,group_browser_manager,1,0,0,0
+access_sgb_log_viewer,secure.guard.browser.login.log viewer,model_secure_guard_browser_login_log,group_browser_viewer,1,0,0,0
+access_sgb_log_manager,secure.guard.browser.login.log manager,model_secure_guard_browser_login_log,group_browser_manager,1,0,0,0
+access_sgb_alert_viewer,secure.guard.browser.alert viewer,model_secure_guard_browser_alert,group_browser_viewer,1,0,0,0
+access_sgb_alert_manager,secure.guard.browser.alert manager,model_secure_guard_browser_alert,group_browser_manager,1,1,0,0
+access_sgb_policy_viewer,secure.guard.browser.policy viewer,model_secure_guard_browser_policy,group_browser_viewer,1,0,0,0
+access_sgb_policy_manager,secure.guard.browser.policy manager,model_secure_guard_browser_policy,group_browser_manager,1,1,1,1
+access_sgb_config_viewer,secure.guard.browser.config viewer,model_secure_guard_browser_config,group_browser_viewer,1,0,0,0
+access_sgb_config_manager,secure.guard.browser.config manager,model_secure_guard_browser_config,group_browser_manager,1,1,1,1
+access_sgb_ticket_none,secure.guard.browser.ticket no user access,model_secure_guard_browser_ticket,group_browser_manager,0,0,0,0
+access_sgb_credential_wizard_manager,secure.guard.browser.credential.wizard manager,model_secure_guard_browser_credential_wizard,group_browser_manager,1,1,1,1
+access_sgb_reason_wizard_manager,secure.guard.browser.reason.wizard manager,model_secure_guard_browser_reason_wizard,group_browser_manager,1,1,1,1

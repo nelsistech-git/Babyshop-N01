@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="plan_trial" model="secure.guard.license.plan">
+        <field name="name">Trial (14 days)</field>
+        <field name="code">trial</field>
+        <field name="sequence">10</field>
+        <field name="license_type">trial</field>
+        <field name="duration_days">14</field>
+        <field name="max_devices">3</field>
+        <field name="max_browser">3</field>
+        <field name="max_agent">2</field>
+        <field name="offline_grace_days">3</field>
+    </record>
+    <record id="plan_monthly" model="secure.guard.license.plan">
+        <field name="name">Monthly</field>
+        <field name="code">monthly</field>
+        <field name="sequence">20</field>
+        <field name="license_type">monthly</field>
+        <field name="duration_days">30</field>
+        <field name="max_devices">10</field>
+        <field name="max_browser">10</field>
+        <field name="max_agent">10</field>
+        <field name="offline_grace_days">7</field>
+    </record>
+    <record id="plan_annual" model="secure.guard.license.plan">
+        <field name="name">Annual</field>
+        <field name="code">annual</field>
+        <field name="sequence">30</field>
+        <field name="license_type">annual</field>
+        <field name="duration_days">365</field>
+        <field name="max_devices">25</field>
+        <field name="max_browser">25</field>
+        <field name="max_agent">25</field>
+        <field name="offline_grace_days">14</field>
+    </record>
+    <record id="plan_enterprise" model="secure.guard.license.plan">
+        <field name="name">Custom Enterprise</field>
+        <field name="code">enterprise</field>
+        <field name="sequence">40</field>
+        <field name="license_type">enterprise</field>
+        <field name="duration_days">365</field>
+        <field name="max_devices">100</field>
+        <field name="max_browser">100</field>
+        <field name="max_agent">100</field>
+        <field name="offline_grace_days">30</field>
+        <field name="description">Starting point for negotiated contracts: adjust the limits on the generated licence.</field>
+    </record>
+</odoo>

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_sg_monitoring" name="Monitoring" parent="secure_guard_license.menu_sg_root"
+              sequence="20" groups="group_monitor_viewer"/>
+    <menuitem id="menu_sg_mon_app" name="Application Usage" parent="menu_sg_monitoring"
+              sequence="1" action="action_sg_mon_app" groups="group_monitor_viewer"/>
+    <menuitem id="menu_sg_mon_domain" name="Website Domains" parent="menu_sg_monitoring"
+              sequence="2" action="action_sg_mon_domain" groups="group_monitor_viewer"/>
+    <menuitem id="menu_sg_mon_activity" name="Active / Idle Time" parent="menu_sg_monitoring"
+              sequence="3" action="action_sg_mon_activity" groups="group_monitor_viewer"/>
+    <menuitem id="menu_sg_mon_event" name="Events and Alerts" parent="menu_sg_monitoring"
+              sequence="4" action="action_sg_mon_event" groups="group_monitor_viewer"/>
+    <menuitem id="menu_sg_mon_notice" name="Employee Notice" parent="secure_guard_license.menu_sg_config"
+              sequence="7" action="action_sg_mon_notice" groups="secure_guard_device.group_device_viewer"/>
+    <menuitem id="menu_sg_mon_ack" name="Notice Acknowledgements" parent="secure_guard_license.menu_sg_config"
+              sequence="8" action="action_sg_mon_ack" groups="secure_guard_device.group_device_viewer"/>
+</odoo>

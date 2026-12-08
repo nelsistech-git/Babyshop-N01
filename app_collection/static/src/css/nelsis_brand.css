@@ -1,0 +1,127 @@
+/*
+ * Nelsis Tech brand buttons (Odoo 17 backend)
+ * Copyright (c) 2026 Nelsis Tech. Developed by Nur Uddin Ahammed.
+ * Primary   #648181   Secondary #5C3C78
+ */
+:root {
+    --nelsis-primary: #648181;
+    --nelsis-primary-light: #86a3a3;
+    --nelsis-primary-dark: #4d6666;
+    --nelsis-primary-edge: #3b4f4f;
+    --nelsis-secondary: #5C3C78;
+    --nelsis-secondary-light: #7b5a98;
+    --nelsis-secondary-dark: #472d5e;
+    --nelsis-secondary-edge: #321f44;
+}
+
+/* ---- shared 3D behaviour --------------------------------------------- */
+.btn-primary:not(.o_arrow_button):not(.btn-link),
+.btn-secondary:not(.o_arrow_button):not(.btn-link) {
+    color: #fff;
+    font-weight: 500;
+    text-shadow: 0 1px 1px rgba(0, 0, 0, .28);
+    border-radius: 8px;
+    transform: translateY(0);
+    transition: transform .08s ease, box-shadow .08s ease, filter .15s ease;
+}
+
+/* ---- primary: #648181 ------------------------------------------------ */
+.btn-primary:not(.o_arrow_button) {
+    background: linear-gradient(180deg, var(--nelsis-primary-light) 0%, var(--nelsis-primary) 52%, var(--nelsis-primary-dark) 100%);
+    border: 1px solid var(--nelsis-primary-edge);
+    box-shadow: 0 3px 0 var(--nelsis-primary-edge),
+                0 6px 10px rgba(30, 45, 45, .28),
+                inset 0 1px 0 rgba(255, 255, 255, .38);
+}
+.btn-primary:not(.o_arrow_button):hover,
+.btn-primary:not(.o_arrow_button):focus {
+    color: #fff;
+    background: linear-gradient(180deg, #95b0b0 0%, #6f8f8f 52%, var(--nelsis-primary) 100%);
+    border-color: var(--nelsis-primary-edge);
+    filter: brightness(1.03);
+}
+.btn-primary:not(.o_arrow_button):active,
+.btn-primary:not(.o_arrow_button).active,
+.show > .btn-primary.dropdown-toggle {
+    color: #fff;
+    background: linear-gradient(180deg, var(--nelsis-primary-dark) 0%, var(--nelsis-primary) 100%);
+    border-color: var(--nelsis-primary-edge);
+    transform: translateY(3px);
+    box-shadow: 0 0 0 var(--nelsis-primary-edge),
+                inset 0 2px 4px rgba(0, 0, 0, .3);
+}
+.btn-primary:not(.o_arrow_button):focus-visible {
+    outline: 2px solid var(--nelsis-secondary);
+    outline-offset: 2px;
+}
+
+/* ---- secondary: #5C3C78 ---------------------------------------------- */
+.btn-secondary:not(.o_arrow_button) {
+    background: linear-gradient(180deg, var(--nelsis-secondary-light) 0%, var(--nelsis-secondary) 52%, var(--nelsis-secondary-dark) 100%);
+    border: 1px solid var(--nelsis-secondary-edge);
+    box-shadow: 0 3px 0 var(--nelsis-secondary-edge),
+                0 6px 10px rgba(40, 20, 60, .28),
+                inset 0 1px 0 rgba(255, 255, 255, .32);
+}
+.btn-secondary:not(.o_arrow_button):hover,
+.btn-secondary:not(.o_arrow_button):focus {
+    color: #fff;
+    background: linear-gradient(180deg, #8b6aa8 0%, #664384 52%, var(--nelsis-secondary) 100%);
+    border-color: var(--nelsis-secondary-edge);
+    filter: brightness(1.03);
+}
+.btn-secondary:not(.o_arrow_button):active,
+.btn-secondary:not(.o_arrow_button).active,
+.show > .btn-secondary.dropdown-toggle {
+    color: #fff;
+    background: linear-gradient(180deg, var(--nelsis-secondary-dark) 0%, var(--nelsis-secondary) 100%);
+    border-color: var(--nelsis-secondary-edge);
+    transform: translateY(3px);
+    box-shadow: 0 0 0 var(--nelsis-secondary-edge),
+                inset 0 2px 4px rgba(0, 0, 0, .3);
+}
+.btn-secondary:not(.o_arrow_button):focus-visible {
+    outline: 2px solid var(--nelsis-primary);
+    outline-offset: 2px;
+}
+
+/* ---- compact buttons keep a smaller edge ------------------------------ */
+.btn-sm.btn-primary:not(.o_arrow_button) { box-shadow: 0 2px 0 var(--nelsis-primary-edge), 0 4px 7px rgba(30, 45, 45, .25), inset 0 1px 0 rgba(255, 255, 255, .36); }
+.btn-sm.btn-secondary:not(.o_arrow_button) { box-shadow: 0 2px 0 var(--nelsis-secondary-edge), 0 4px 7px rgba(40, 20, 60, .25), inset 0 1px 0 rgba(255, 255, 255, .3); }
+.btn-sm.btn-primary:not(.o_arrow_button):active,
+.btn-sm.btn-secondary:not(.o_arrow_button):active { transform: translateY(2px); }
+
+/* ---- disabled --------------------------------------------------------- */
+.btn-primary:disabled,
+.btn-primary.disabled,
+.btn-secondary:disabled,
+.btn-secondary.disabled {
+    opacity: .55;
+    transform: none;
+    filter: grayscale(.25);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .25);
+    cursor: not-allowed;
+}
+
+/* ---- statusbar arrow buttons: colour only (they use clip-path shapes) -- */
+.o_statusbar_status .btn.o_arrow_button.btn-primary {
+    background: var(--nelsis-primary);
+    border-color: var(--nelsis-primary);
+    color: #fff;
+}
+.o_statusbar_status .btn.o_arrow_button.btn-secondary {
+    background: var(--nelsis-secondary);
+    border-color: var(--nelsis-secondary);
+    color: #fff;
+}
+
+/* ---- keep dropdown-inside and button-group layout tidy ---------------- */
+.btn-group > .btn-primary:not(.o_arrow_button),
+.btn-group > .btn-secondary:not(.o_arrow_button) { border-radius: 0; }
+.btn-group > .btn:first-child:not(.o_arrow_button) { border-top-left-radius: 8px; border-bottom-left-radius: 8px; }
+.btn-group > .btn:last-child:not(.o_arrow_button) { border-top-right-radius: 8px; border-bottom-right-radius: 8px; }
+
+@media (prefers-reduced-motion: reduce) {
+    .btn-primary:not(.o_arrow_button),
+    .btn-secondary:not(.o_arrow_button) { transition: none; }
+}

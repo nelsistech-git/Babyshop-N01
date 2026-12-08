@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_sg_capture_audit_tree" model="ir.ui.view">
+        <field name="name">secure.guard.capture.audit.tree</field>
+        <field name="model">secure.guard.capture.audit</field>
+        <field name="arch" type="xml">
+            <tree create="0" edit="0" delete="0">
+                <field name="at"/>
+                <field name="event"/>
+                <field name="actor_type"/>
+                <field name="actor_name"/>
+                <field name="device_id"/>
+                <field name="employee_id"/>
+                <field name="session_id"/>
+                <field name="note"/>
+                <field name="ip"/>
+            </tree>
+        </field>
+    </record>
+    <record id="view_sg_capture_audit_form" model="ir.ui.view">
+        <field name="name">secure.guard.capture.audit.form</field>
+        <field name="model">secure.guard.capture.audit</field>
+        <field name="arch" type="xml">
+            <form create="0" edit="0" delete="0">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="at"/>
+                            <field name="event"/>
+                            <field name="actor_type"/>
+                            <field name="actor_name"/>
+                            <field name="actor_user_id"/>
+                            <field name="ip"/>
+                        </group>
+                        <group>
+                            <field name="device_id"/>
+                            <field name="employee_id"/>
+                            <field name="session_id"/>
+                            <field name="note"/>
+                        </group>
+                    </group>
+                    <group string="Details"><field name="details" nolabel="1"/></group>
+                    <group string="Integrity" groups="base.group_no_one">
+                        <field name="prev_hash"/>
+                        <field name="row_hash"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="view_sg_capture_audit_search" model="ir.ui.view">
+        <field name="name">secure.guard.capture.audit.search</field>
+        <field name="model">secure.guard.capture.audit</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="actor_name"/>
+                <field name="device_id"/>
+                <field name="employee_id"/>
+                <field name="event"/>
+                <filter name="camera" string="Camera" domain="[('event', 'like', 'camera')]"/>
+                <filter name="screens" string="Screenshots" domain="[('event', 'like', 'screenshot')]"/>
+                <group expand="0" string="Group by">
+                    <filter name="g_event" string="Event" context="{'group_by': 'event'}"/>
+                    <filter name="g_actor" string="Who" context="{'group_by': 'actor_name'}"/>
+                    <filter name="g_device_id" string="Device" context="{'group_by': 'device_id'}"/>
+                    <filter name="g_day" string="Day" context="{'group_by': 'at:day'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="action_sg_capture_audit" model="ir.actions.act_window">
+        <field name="name">Capture Audit Log</field>
+        <field name="res_model">secure.guard.capture.audit</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+    <record id="action_sg_capture_audit_verify" model="ir.actions.server">
+        <field name="name">Verify the capture audit log</field>
+        <field name="model_id" ref="model_secure_guard_capture_audit"/>
+        <field name="state">code</field>
+        <field name="code">action = model.action_verify_chain()</field>
+    </record>
+</odoo>

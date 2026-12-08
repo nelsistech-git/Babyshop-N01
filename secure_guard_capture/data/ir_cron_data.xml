@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="cron_sg_cap_purge_screenshots" model="ir.cron">
+        <field name="name">Secure Guard: delete screenshots past retention</field>
+        <field name="model_id" ref="model_secure_guard_screenshot"/>
+        <field name="state">code</field><field name="code">model._cron_purge()</field>
+        <field name="user_id" ref="base.user_root"/>
+        <field name="interval_number">1</field><field name="interval_type">hours</field>
+        <field name="numbercall">-1</field>
+    </record>
+    <record id="cron_sg_cap_camera_maintain" model="ir.cron">
+        <field name="name">Secure Guard: expire camera requests and close overdue sessions</field>
+        <field name="model_id" ref="model_secure_guard_camera_session"/>
+        <field name="state">code</field><field name="code">model._cron_maintain()</field>
+        <field name="user_id" ref="base.user_root"/>
+        <field name="interval_number">5</field><field name="interval_type">minutes</field>
+        <field name="numbercall">-1</field>
+    </record>
+</odoo>

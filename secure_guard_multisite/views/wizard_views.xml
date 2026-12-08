@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_sg_device_reassign_wizard" model="ir.ui.view">
+        <field name="name">secure.guard.device.reassign.wizard.form</field>
+        <field name="model">secure.guard.device.reassign.wizard</field>
+        <field name="arch" type="xml">
+            <form>
+                <group>
+                    <field name="device_id"/>
+                    <field name="company_id" invisible="1"/>
+                    <field name="office_id" options="{'no_create': True}"/>
+                    <field name="employee_id" options="{'no_create': True}"/>
+                    <field name="reason" placeholder="Why is this computer being reassigned?"/>
+                </group>
+                <footer>
+                    <button name="action_apply" type="object" string="Reassign" class="btn-primary"/>
+                    <button special="cancel" string="Cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+    <record id="view_sg_license_reassign_wizard" model="ir.ui.view">
+        <field name="name">secure.guard.license.reassign.wizard.form</field>
+        <field name="model">secure.guard.license.reassign.wizard</field>
+        <field name="arch" type="xml">
+            <form>
+                <group>
+                    <field name="license_device_id"/>
+                    <field name="company_id" invisible="1"/>
+                    <field name="from_license_id"/>
+                    <field name="to_license_id" options="{'no_create': True}"/>
+                    <field name="reason" placeholder="Why is this device moving to another licence?"/>
+                </group>
+                <div class="text-muted">
+                    Only licences of the same company are offered. Installations keep working and
+                    receive their lease from the new licence on the next refresh.
+                </div>
+                <footer>
+                    <button name="action_apply" type="object" string="Move" class="btn-primary"
+                            confirm="Move this device and its installations to the selected licence?"/>
+                    <button special="cancel" string="Cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+    <record id="view_sg_device_diag_wizard" model="ir.ui.view">
+        <field name="name">secure.guard.device.diag.wizard.form</field>
+        <field name="model">secure.guard.device.diag.wizard</field>
+        <field name="arch" type="xml">
+            <form>
+                <group>
+                    <field name="device_id" readonly="1"/>
+                    <field name="overall" widget="badge"/>
+                </group>
+                <field name="result_html" nolabel="1"/>
+                <footer><button special="cancel" string="Close"/></footer>
+            </form>
+        </field>
+    </record>
+    <record id="action_sg_device_diag" model="ir.actions.act_window">
+        <field name="name">Connection check</field>
+        <field name="res_model">secure.guard.device.diag.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+    <record id="view_sg_client_config_wizard" model="ir.ui.view">
+        <field name="name">secure.guard.client.config.wizard.form</field>
+        <field name="model">secure.guard.client.config.wizard</field>
+        <field name="arch" type="xml">
+            <form>
+                <div class="alert alert-info" role="alert">
+                    These values bind an installation to this server and company. They contain no
+                    secrets. Licence serials are handed to users separately.
+                </div>
+                <group string="Secure Browser (sg-browser.config.json)"><field name="browser_json" nolabel="1" colspan="2"/></group>
+                <group string="Agent (agent.config.json, macOS)"><field name="agent_json" nolabel="1" colspan="2"/></group>
+                <group string="Windows agent installer"><field name="windows_command" nolabel="1" colspan="2"/></group>
+                <group string="macOS agent"><field name="macos_command" nolabel="1" colspan="2"/></group>
+                <footer><button special="cancel" string="Close"/></footer>
+            </form>
+        </field>
+    </record>
+</odoo>

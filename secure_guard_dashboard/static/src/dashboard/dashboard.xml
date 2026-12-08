@@ -1,0 +1,664 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="secure_guard_dashboard.Dashboard">
+        <div class="o_sg_dash">
+
+            <!-- ================= header ================= -->
+            <header class="sg-hero">
+                <div class="sg-hero-title">
+                    <span class="sg-logo"><i class="fa fa-shield"/><i class="fa fa-lock sg-logo-lock"/></span>
+                    <div>
+                        <h1>Owner Dashboard</h1>
+                        <p>
+                            <span class="sg-scope" t-esc="scopeLabel"/>
+                            <t t-if="rangeLabel"><span class="sg-dot">·</span><span t-esc="rangeLabel"/></t>
+                        </p>
+                    </div>
+                </div>
+                <div class="sg-hero-actions">
+                    <button class="btn sg-btn-glass" t-on-click="() => this.loadAll()" title="Refresh">
+                        <i class="fa fa-refresh" t-att-class="{'fa-spin': state.loading}"/> Refresh
+                    </button>
+                    <details class="sg-menu" t-if="exportItems.length">
+                        <summary class="btn sg-btn-glass"><i class="fa fa-download"/> Export CSV</summary>
+                        <div class="sg-menu-list">
+                            <t t-foreach="exportItems" t-as="item" t-key="item[0]">
+                                <button class="sg-menu-item" t-on-click="() => this.exportCsv(item[0])">
+                                    <t t-esc="item[1]"/>
+                                </button>
+                            </t>
+                            <div class="sg-menu-note">Uses the filters below. Every export is logged.</div>
+                        </div>
+                    </details>
+                </div>
+            </header>
+
+            <!-- ================= filters ================= -->
+            <section class="sg-filters">
+                <div class="sg-presets" role="group" aria-label="Date range">
+                    <t t-foreach="presets" t-as="p" t-key="p[0]">
+                        <button t-att-class="'sg-chip ' + (state.filters.preset === p[0] ? 'active' : '')"
+                                t-on-click="() => this.setPreset(p[0])"><t t-esc="p[1]"/></button>
+                    </t>
+                </div>
+                <div class="sg-dates" t-if="state.filters.preset === 'custom'">
+                    <input type="date" data-key="date_from" t-att-value="state.filters.date_from" t-on-change="onDate"/>
+                    <span>→</span>
+                    <input type="date" data-key="date_to" t-att-value="state.filters.date_to" t-on-change="onDate"/>
+                </div>
+                <label class="sg-field" t-if="state.options.employees.length or state.filters.employee_id">
+                    <span>Employee</span>
+                    <select data-key="employee_id" t-on-change="onSelect">
+                        <option value="">All</option>
+                        <t t-foreach="state.options.employees" t-as="e" t-key="e.id">
+                            <option t-att-value="e.id" t-att-selected="state.filters.employee_id == e.id"><t t-esc="e.name"/></option>
+                        </t>
+                    </select>
+                </label>
+                <label class="sg-field" t-if="state.options.departments.length or state.filters.department_id">
+                    <span>Department</span>
+                    <select data-key="department_id" t-on-change="onSelect">
+                        <option value="">All</option>
+                        <t t-foreach="state.options.departments" t-as="d" t-key="d.id">
+                            <option t-att-value="d.id" t-att-selected="state.filters.department_id == d.id"><t t-esc="d.name"/></option>
+                        </t>
+                    </select>
+                </label>
+                <label class="sg-field" t-if="state.options.offices.length or state.filters.office_id">
+                    <span>Office</span>
+                    <select data-key="office_id" t-on-change="onSelect">
+                        <option value="">All</option>
+                        <t t-foreach="state.options.offices" t-as="o" t-key="o.id">
+                            <option t-att-value="o.id" t-att-selected="state.filters.office_id == o.id"><t t-esc="o.name"/></option>
+                        </t>
+                    </select>
+                </label>
+                <label class="sg-field" t-if="state.options.devices.length or state.filters.device_id">
+                    <span>Computer</span>
+                    <select data-key="device_id" t-on-change="onSelect">
+                        <option value="">All</option>
+                        <t t-foreach="state.options.devices" t-as="d" t-key="d.id">
+                            <option t-att-value="d.id" t-att-selected="state.filters.device_id == d.id"><t t-esc="d.name"/></option>
+                        </t>
+                    </select>
+                </label>
+                <label class="sg-field" t-if="caps.app">
+                    <span>Application</span>
+                    <input type="search" placeholder="e.g. excel" t-att-value="state.filters.app"
+                           t-on-change="onApp" t-on-keydown="onAppKey"/>
+                </label>
+                <label class="sg-field" t-if="caps.app or caps.domain or caps.activity or caps.events">
+                    <span>Category</span>
+                    <select data-key="category" t-on-change="onSelect">
+                        <option value="">All</option>
+                        <t t-foreach="categories" t-as="c" t-key="c[0]">
+                            <option t-att-value="c[0]" t-att-selected="state.filters.category === c[0]"><t t-esc="c[1]"/></option>
+                        </t>
+                    </select>
+                </label>
+                <button class="btn sg-btn-ghost" t-if="hasFilters or state.filters.preset !== '7d'"
+                        t-on-click="resetFilters"><i class="fa fa-times"/> Reset</button>
+            </section>
+
+            <div class="sg-progress" t-if="state.loading"><span/></div>
+            <div class="sg-error" t-if="state.error" role="alert">
+                <i class="fa fa-exclamation-triangle"/> <t t-esc="state.error"/>
+            </div>
+
+            <!-- ================= KPI cards ================= -->
+            <section class="sg-cards" t-if="state.summary">
+                <t t-foreach="state.summary.cards" t-as="card" t-key="card.key">
+                    <button t-attf-class="sg-card tone-{{card.tone}}" t-on-click="() => this.drill(card.drill)">
+                        <span class="sg-card-icon"><i t-attf-class="fa {{card.icon}}"/></span>
+                        <span class="sg-card-body">
+                            <span class="sg-card-label" t-esc="card.label"/>
+                            <span class="sg-card-value" t-esc="card.value"/>
+                            <span class="sg-card-sub" t-esc="card.sub"/>
+                        </span>
+                        <i class="fa fa-angle-right sg-card-go"/>
+                    </button>
+                </t>
+            </section>
+
+            <!-- ================= tabs ================= -->
+            <nav class="sg-tabs" role="tablist">
+                <button role="tab" t-att-class="'sg-tab ' + (state.tab === 'overview' ? 'active' : '')" t-on-click="() => this.setTab('overview')"><i class="fa fa-th-large"/> Overview</button>
+                <button role="tab" t-if="caps.devices" t-att-class="'sg-tab ' + (state.tab === 'computers' ? 'active' : '')" t-on-click="() => this.setTab('computers')"><i class="fa fa-desktop"/> Computers</button>
+                <button role="tab" t-att-class="'sg-tab ' + (state.tab === 'employees' ? 'active' : '')" t-on-click="() => this.setTab('employees')"><i class="fa fa-users"/> Employee activity</button>
+                <button role="tab" t-if="caps.sessions or caps.alerts or caps.licenses" t-att-class="'sg-tab ' + (state.tab === 'security' ? 'active' : '')" t-on-click="() => this.setTab('security')"><i class="fa fa-lock"/> Security &amp; licences</button>
+                <button role="tab" t-if="caps.is_manager or caps.audit" t-att-class="'sg-tab ' + (state.tab === 'admin' ? 'active' : '')" t-on-click="() => this.setTab('admin')"><i class="fa fa-sliders"/> Administration</button>
+            </nav>
+
+            <!-- ================= overview ================= -->
+            <section class="sg-grid" t-if="state.tab === 'overview' and state.summary">
+
+                <article class="sg-panel" t-if="caps.devices">
+                    <h2>Computers by status</h2>
+                    <div class="sg-donut-wrap">
+                        <div class="sg-donut">
+                            <svg viewBox="0 0 36 36" role="img" aria-label="Computers by status">
+                                <circle class="sg-donut-bg" cx="18" cy="18" r="15.9155"/>
+                                <t t-foreach="donut.segments" t-as="seg" t-key="seg.key">
+                                    <circle class="sg-donut-seg" cx="18" cy="18" r="15.9155"
+                                            t-att-stroke="seg.color" t-att-stroke-dasharray="seg.dash"
+                                            t-att-stroke-dashoffset="seg.offset"/>
+                                </t>
+                            </svg>
+                            <div class="sg-donut-center"><strong t-esc="donut.total"/><span>computers</span></div>
+                        </div>
+                        <ul class="sg-legend">
+                            <t t-foreach="state.summary.status" t-as="s" t-key="s.key">
+                                <li>
+                                    <button class="sg-legend-item" t-on-click="() => this.drill(s.key === 'online' ? 'devices_online' : 'devices_' + s.key)">
+                                        <span class="sg-swatch" t-attf-style="background: var(--sg-{{s.key}})"/>
+                                        <span class="sg-legend-label" t-esc="s.label"/>
+                                        <strong t-esc="s.value"/>
+                                    </button>
+                                </li>
+                            </t>
+                        </ul>
+                    </div>
+                </article>
+
+                <article class="sg-panel sg-wide" t-if="state.activity and not state.activity.denied and caps.activity">
+                    <h2>Active vs idle time</h2>
+                    <div class="sg-totals">
+                        <button class="sg-total" t-on-click="() => this.drill('activity', 'active')">
+                            <span class="sg-swatch sg-active"/> Active <strong t-esc="state.activity.active_label"/>
+                        </button>
+                        <button class="sg-total" t-on-click="() => this.drill('activity', 'idle')">
+                            <span class="sg-swatch sg-idle"/> Idle <strong t-esc="state.activity.idle_label"/>
+                        </button>
+                        <span class="sg-total"><strong t-esc="state.activity.active_pct"/>% active</span>
+                    </div>
+                    <div class="sg-columns" t-if="columns.length">
+                        <t t-foreach="columns" t-as="col" t-key="col.label">
+                            <div class="sg-col" t-att-title="col.title">
+                                <div class="sg-col-stack">
+                                    <span class="sg-seg sg-idle" t-attf-style="height: {{col.idleH}}%"/>
+                                    <span class="sg-seg sg-active" t-attf-style="height: {{col.activeH}}%"/>
+                                </div>
+                                <span class="sg-col-label" t-esc="col.short"/>
+                            </div>
+                        </t>
+                    </div>
+                    <p class="sg-empty" t-if="!state.activity.active_seconds and !state.activity.idle_seconds">
+                        No active / idle time was reported in this range.
+                    </p>
+                </article>
+
+                <article class="sg-panel" t-if="state.activity and !state.activity.denied and caps.app">
+                    <h2>Application usage</h2>
+                    <ul class="sg-bars" t-if="state.activity.apps.length">
+                        <t t-foreach="state.activity.apps" t-as="row" t-key="row.label">
+                            <li>
+                                <button class="sg-bar-row" t-on-click="() => this.drill('apps', row.other ? false : row.label)">
+                                    <span class="sg-bar-label" t-esc="row.label"/>
+                                    <span class="sg-bar-track"><span class="sg-bar-fill" t-attf-style="width: {{row.share}}%"/></span>
+                                    <span class="sg-bar-value" t-esc="row.label_time"/>
+                                </button>
+                            </li>
+                        </t>
+                    </ul>
+                    <p class="sg-empty" t-else="">No application usage in this range.</p>
+                </article>
+
+                <article class="sg-panel" t-if="state.activity and !state.activity.denied and caps.domain">
+                    <h2>Website domains</h2>
+                    <ul class="sg-bars" t-if="state.activity.domains.length">
+                        <t t-foreach="state.activity.domains" t-as="row" t-key="row.label">
+                            <li>
+                                <button class="sg-bar-row" t-on-click="() => this.drill('domains', row.other ? false : row.label)">
+                                    <span class="sg-bar-label" t-esc="row.label"/>
+                                    <span class="sg-bar-track"><span class="sg-bar-fill sg-alt" t-attf-style="width: {{row.share}}%"/></span>
+                                    <span class="sg-bar-value"><t t-esc="row.value"/> visits</span>
+                                </button>
+                            </li>
+                        </t>
+                    </ul>
+                    <p class="sg-empty" t-else="">No website activity in this range.</p>
+                </article>
+
+                <article class="sg-panel" t-if="caps.devices">
+                    <h2>By office</h2>
+                    <ul class="sg-bars" t-if="officeRows.length">
+                        <t t-foreach="officeRows" t-as="row" t-key="row.id">
+                            <li class="sg-bar-row static">
+                                <span class="sg-bar-label" t-esc="row.label"/>
+                                <span class="sg-bar-track"><span class="sg-bar-fill" t-attf-style="width: {{row.width}}%"/></span>
+                                <span class="sg-bar-value"><t t-esc="row.online"/>/<t t-esc="row.devices"/> online<t t-if="row.active_seconds"> · <t t-esc="row.active_label"/></t></span>
+                            </li>
+                        </t>
+                    </ul>
+                    <p class="sg-empty" t-else="">No computers yet.</p>
+                </article>
+
+                <article class="sg-panel" t-if="caps.devices">
+                    <h2>By department</h2>
+                    <ul class="sg-bars" t-if="departmentRows.length">
+                        <t t-foreach="departmentRows" t-as="row" t-key="row.id">
+                            <li class="sg-bar-row static">
+                                <span class="sg-bar-label" t-esc="row.label"/>
+                                <span class="sg-bar-track"><span class="sg-bar-fill sg-alt" t-attf-style="width: {{row.width}}%"/></span>
+                                <span class="sg-bar-value"><t t-esc="row.online"/>/<t t-esc="row.devices"/> online<t t-if="row.active_seconds"> · <t t-esc="row.active_label"/></t></span>
+                            </li>
+                        </t>
+                    </ul>
+                    <p class="sg-empty" t-else="">No computers yet.</p>
+                </article>
+
+                <article class="sg-panel" t-if="caps.devices and state.summary.health.length">
+                    <h2>Device health</h2>
+                    <ul class="sg-list">
+                        <t t-foreach="state.summary.health" t-as="h" t-key="h.key">
+                            <li>
+                                <button class="sg-list-row" t-on-click="() => this.drill(h.drill)">
+                                    <span t-esc="h.label"/>
+                                    <span t-attf-class="sg-pill {{h.value and h.key !== 'no_data' ? 'warn' : ''}}" t-esc="h.value"/>
+                                </button>
+                            </li>
+                        </t>
+                    </ul>
+                </article>
+
+                <article class="sg-panel" t-if="state.activity and !state.activity.denied and state.activity.events and state.activity.events.length">
+                    <h2>Device events</h2>
+                    <ul class="sg-list">
+                        <t t-foreach="state.activity.events" t-as="ev" t-key="ev.key">
+                            <li>
+                                <button class="sg-list-row" t-on-click="() => this.drill('events', ev.key)">
+                                    <span t-esc="ev.label"/>
+                                    <span class="sg-pill" t-esc="ev.value"/>
+                                </button>
+                            </li>
+                        </t>
+                        <li t-if="state.activity.screenshots !== null and state.activity.screenshots !== undefined">
+                            <button class="sg-list-row" t-on-click="() => this.drill('screenshots')">
+                                <span>Authorised screenshots</span>
+                                <span class="sg-pill" t-esc="state.activity.screenshots"/>
+                            </button>
+                        </li>
+                        <li t-if="state.activity.camera !== null and state.activity.camera !== undefined">
+                            <button class="sg-list-row" t-on-click="() => this.drill('camera')">
+                                <span>Camera sessions (consent-based)</span>
+                                <span class="sg-pill" t-esc="state.activity.camera"/>
+                            </button>
+                        </li>
+                    </ul>
+                </article>
+            </section>
+
+            <!-- ================= computers ================= -->
+            <section class="sg-panel sg-table-panel" t-if="state.tab === 'computers' and caps.devices">
+                <div class="sg-toolbar">
+                    <input type="search" class="sg-search" placeholder="Search name, ID, employee or IP…"
+                           t-att-value="state.table.q" t-on-change="onSearch" t-on-keydown="onSearch"/>
+                    <select t-on-change="onStatus" aria-label="Status">
+                        <option value="" t-att-selected="!state.table.status">All statuses</option>
+                        <option value="approved" t-att-selected="state.table.status === 'approved'">Online</option>
+                        <option value="offline" t-att-selected="state.table.status === 'offline'">Offline</option>
+                        <option value="pending" t-att-selected="state.table.status === 'pending'">Pending</option>
+                        <option value="suspended" t-att-selected="state.table.status === 'suspended'">Suspended</option>
+                        <option value="revoked" t-att-selected="state.table.status === 'revoked'">Revoked</option>
+                    </select>
+                    <span class="sg-spacer"/>
+                    <button class="btn sg-btn-ghost" t-on-click="() => this.exportCsv('devices')"><i class="fa fa-download"/> CSV</button>
+                </div>
+                <div class="sg-table-scroll" t-if="state.devices and state.devices.rows">
+                    <table class="sg-table">
+                        <thead>
+                            <tr>
+                                <th><button class="sg-th" t-on-click="() => this.sortBy('name')">Computer <span t-esc="sortMark('name')"/></button></th>
+                                <th>Employee</th>
+                                <th>Department</th>
+                                <th>Office</th>
+                                <th><button class="sg-th" t-on-click="() => this.sortBy('os')">System <span t-esc="sortMark('os')"/></button></th>
+                                <th><button class="sg-th" t-on-click="() => this.sortBy('ip')">Public IP <span t-esc="sortMark('ip')"/></button></th>
+                                <th><button class="sg-th" t-on-click="() => this.sortBy('last_active')">Last active <span t-esc="sortMark('last_active')"/></button></th>
+                                <th>Agent</th>
+                                <th><button class="sg-th" t-on-click="() => this.sortBy('status')">Authorization <span t-esc="sortMark('status')"/></button></th>
+                                <th class="sg-actions-col">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <t t-foreach="state.devices.rows" t-as="row" t-key="row.id">
+                                <tr>
+                                    <td><strong t-esc="row.name"/><div class="sg-sub" t-esc="row.code"/></td>
+                                    <td>
+                                        <t t-if="row.employee_id">
+                                            <button class="sg-link" t-on-click="() => this.showEmployee(row.employee_id)" t-esc="row.employee"/>
+                                        </t>
+                                        <span t-else="" class="sg-muted">Not assigned</span>
+                                    </td>
+                                    <td t-esc="row.department or '—'"/>
+                                    <td t-esc="row.office or '—'"/>
+                                    <td><span t-esc="row.os or '—'"/><div class="sg-sub" t-if="row.agent_version">Agent <t t-esc="row.agent_version"/></div></td>
+                                    <td><code t-esc="row.public_ip or '—'"/></td>
+                                    <td><span t-esc="when(row.last_active)"/></td>
+                                    <td><span t-att-class="agentClass(row.agent_key)" t-esc="row.agent_label"/></td>
+                                    <td><span t-att-class="stateClass(row.state)" t-esc="row.state_label"/></td>
+                                    <td class="sg-actions-col">
+                                        <div class="sg-row-actions">
+                                            <t t-foreach="row.actions" t-as="act" t-key="act.action">
+                                                <button t-att-class="'btn btn-sm ' + actionClass(act.action)"
+                                                        t-on-click="() => this.deviceAction(row, act)"><t t-esc="actionLabel(act.action)"/></button>
+                                            </t>
+                                            <button class="btn btn-sm btn-light" t-if="caps.is_manager" t-on-click="() => this.openRecord('secure.guard.device', row.id)"
+                                                    title="Assign employee / office and change monitoring permissions"><i class="fa fa-pencil"/> Assign / policy</button>
+                                            <button class="btn btn-sm btn-light" t-if="!caps.is_manager" t-on-click="() => this.openRecord('secure.guard.device', row.id)"><i class="fa fa-eye"/> Open</button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </t>
+                        </tbody>
+                    </table>
+                </div>
+                <p class="sg-empty" t-if="state.devices and !state.devices.rows.length">No computers match.</p>
+                <div class="sg-pager" t-if="state.devices and state.devices.total">
+                    <span t-esc="pageText"/>
+                    <span class="sg-spacer"/>
+                    <select t-on-change="onPageSize" aria-label="Rows per page">
+                        <t t-foreach="[10, 25, 50, 100]" t-as="n" t-key="n">
+                            <option t-att-value="n" t-att-selected="state.table.page_size === n"><t t-esc="n"/> per page</option>
+                        </t>
+                    </select>
+                    <button class="btn btn-sm btn-light" t-att-disabled="state.table.page &lt;= 1" t-on-click="() => this.goPage(-1)"><i class="fa fa-angle-left"/></button>
+                    <button class="btn btn-sm btn-light" t-att-disabled="state.table.page &gt;= state.devices.pages" t-on-click="() => this.goPage(1)"><i class="fa fa-angle-right"/></button>
+                </div>
+            </section>
+
+            <!-- ================= employee activity ================= -->
+            <section t-if="state.tab === 'employees'">
+                <article class="sg-panel sg-table-panel" t-if="state.activity and !state.activity.denied">
+                    <h2>Employee activity <span class="sg-sub-inline">— choose a person to see the details</span></h2>
+                    <div class="sg-table-scroll" t-if="state.activity.employees.length">
+                        <table class="sg-table">
+                            <thead>
+                                <tr><th>Employee</th><th>Department</th><th>Active</th><th>Idle</th><th>Active %</th><th>Application time</th></tr>
+                            </thead>
+                            <tbody>
+                                <t t-foreach="state.activity.employees" t-as="emp" t-key="emp.id or emp.label">
+                                    <tr t-att-class="state.detail and state.detail.employee.id === emp.id ? 'selected' : ''">
+                                        <td>
+                                            <button class="sg-link" t-if="emp.id" t-on-click="() => this.showEmployee(emp.id)" t-esc="emp.label"/>
+                                            <span t-else="" class="sg-muted" t-esc="emp.label"/>
+                                        </td>
+                                        <td t-esc="emp.department or '—'"/>
+                                        <td t-esc="emp.active_label"/>
+                                        <td t-esc="emp.idle_label"/>
+                                        <td>
+                                            <span class="sg-meter"><span class="sg-meter-fill" t-attf-style="width: {{emp.active_pct}}%"/></span>
+                                            <span class="sg-sub-inline" t-esc="emp.active_pct + '%'"/>
+                                        </td>
+                                        <td t-esc="emp.app_label"/>
+                                    </tr>
+                                </t>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p class="sg-empty" t-else="">No employee activity in this range.</p>
+                </article>
+                <article class="sg-panel" t-if="state.activity and state.activity.denied">
+                    <p class="sg-empty">Your role does not include employee activity.</p>
+                </article>
+
+                <p class="sg-empty" t-if="state.detailLoading">Loading…</p>
+
+                <article class="sg-panel sg-detail" t-if="state.detail">
+                    <div class="sg-detail-head">
+                        <div>
+                            <h2 t-esc="state.detail.employee.name"/>
+                            <p class="sg-sub" t-esc="state.detail.employee.department or ''"/>
+                        </div>
+                        <div class="sg-chips">
+                            <t t-foreach="state.detail.devices" t-as="d" t-key="d.id">
+                                <button class="sg-chip" t-on-click="() => this.openRecord('secure.guard.device', d.id)">
+                                    <i class="fa fa-desktop"/> <t t-esc="d.name"/>
+                                </button>
+                            </t>
+                            <button class="btn btn-sm btn-light" t-on-click="closeDetail"><i class="fa fa-times"/> Close</button>
+                        </div>
+                    </div>
+
+                    <div class="sg-detail-stats">
+                        <div class="sg-stat"><span>Active</span><strong t-esc="state.detail.active_label"/></div>
+                        <div class="sg-stat"><span>Idle</span><strong t-esc="state.detail.idle_label"/></div>
+                        <div class="sg-stat"><span>Active share</span><strong><t t-esc="state.detail.active_pct"/>%</strong></div>
+                        <div class="sg-stat"><span>Application time</span><strong t-esc="dur(state.detail.app_seconds)"/></div>
+                    </div>
+
+                    <div class="sg-columns small" t-if="detailColumns.length">
+                        <t t-foreach="detailColumns" t-as="col" t-key="col.label">
+                            <div class="sg-col" t-att-title="col.title">
+                                <div class="sg-col-stack">
+                                    <span class="sg-seg sg-idle" t-attf-style="height: {{col.idleH}}%"/>
+                                    <span class="sg-seg sg-active" t-attf-style="height: {{col.activeH}}%"/>
+                                </div>
+                                <span class="sg-col-label" t-esc="col.short"/>
+                            </div>
+                        </t>
+                    </div>
+
+                    <div class="sg-two">
+                        <div t-if="state.detail.apps.length">
+                            <h3>Applications</h3>
+                            <ul class="sg-bars">
+                                <t t-foreach="state.detail.apps" t-as="row" t-key="row.label">
+                                    <li class="sg-bar-row static">
+                                        <span class="sg-bar-label" t-esc="row.label"/>
+                                        <span class="sg-bar-track"><span class="sg-bar-fill" t-attf-style="width: {{row.share}}%"/></span>
+                                        <span class="sg-bar-value" t-esc="row.label_time"/>
+                                    </li>
+                                </t>
+                            </ul>
+                        </div>
+                        <div t-if="state.detail.domains.length">
+                            <h3>Website domains</h3>
+                            <ul class="sg-bars">
+                                <t t-foreach="state.detail.domains" t-as="row" t-key="row.label">
+                                    <li class="sg-bar-row static">
+                                        <span class="sg-bar-label" t-esc="row.label"/>
+                                        <span class="sg-bar-track"><span class="sg-bar-fill sg-alt" t-attf-style="width: {{row.share}}%"/></span>
+                                        <span class="sg-bar-value"><t t-esc="row.value"/> visits</span>
+                                    </li>
+                                </t>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <h3 t-if="state.detail.sessions.length">Computer login / logout history</h3>
+                    <table class="sg-table compact" t-if="state.detail.sessions.length">
+                        <thead><tr><th>Time</th><th>Event</th><th>Computer</th></tr></thead>
+                        <tbody>
+                            <t t-foreach="state.detail.sessions" t-as="r" t-key="r_index">
+                                <tr><td t-esc="when(r.at)"/><td t-esc="r.text"/><td t-esc="r.device"/></tr>
+                            </t>
+                        </tbody>
+                    </table>
+
+                    <h3 t-if="state.detail.browser_logins.length">Secure Browser sign-ins</h3>
+                    <table class="sg-table compact" t-if="state.detail.browser_logins.length">
+                        <thead><tr><th>Time</th><th>Event</th><th>Computer</th><th>IP</th></tr></thead>
+                        <tbody>
+                            <t t-foreach="state.detail.browser_logins" t-as="r" t-key="r_index">
+                                <tr><td t-esc="when(r.at)"/><td t-esc="r.event"/><td t-esc="r.device"/><td><code t-esc="r.ip"/></td></tr>
+                            </t>
+                        </tbody>
+                    </table>
+
+                    <h3 t-if="state.detail.device_events.length">Device events</h3>
+                    <table class="sg-table compact" t-if="state.detail.device_events.length">
+                        <thead><tr><th>Time</th><th>Type</th><th>Details</th><th>Computer</th></tr></thead>
+                        <tbody>
+                            <t t-foreach="state.detail.device_events" t-as="r" t-key="r_index">
+                                <tr>
+                                    <td t-esc="when(r.at)"/>
+                                    <td><span t-att-class="severityClass(r.severity)" t-esc="r.kind"/></td>
+                                    <td t-esc="r.text"/>
+                                    <td t-esc="r.device"/>
+                                </tr>
+                            </t>
+                        </tbody>
+                    </table>
+
+                    <h3 t-if="state.detail.screenshots.length">Authorised screenshot records</h3>
+                    <p class="sg-note" t-if="state.detail.screenshots.length">
+                        Records only. A picture opens in the audited viewer and each opening is logged.
+                    </p>
+                    <table class="sg-table compact" t-if="state.detail.screenshots.length">
+                        <thead><tr><th>Captured</th><th>Computer</th><th>Size</th><th>Deleted on</th><th>Views</th><th/></tr></thead>
+                        <tbody>
+                            <t t-foreach="state.detail.screenshots" t-as="r" t-key="r.id">
+                                <tr>
+                                    <td t-esc="when(r.at)"/><td t-esc="r.device"/>
+                                    <td><t t-esc="r.size"/> · <t t-esc="r.kb"/> KB</td>
+                                    <td t-esc="when(r.expires_at)"/><td t-esc="r.views"/>
+                                    <td><button class="btn btn-sm btn-light" t-on-click="() => this.openRecord('secure.guard.screenshot', r.id)">Open</button></td>
+                                </tr>
+                            </t>
+                        </tbody>
+                    </table>
+
+                    <h3 t-if="state.detail.camera.length">Camera sessions (consent-based, visible to the employee)</h3>
+                    <table class="sg-table compact" t-if="state.detail.camera.length">
+                        <thead><tr><th>Requested</th><th>Computer</th><th>By</th><th>Reason</th><th>Result</th></tr></thead>
+                        <tbody>
+                            <t t-foreach="state.detail.camera" t-as="r" t-key="r.id">
+                                <tr><td t-esc="when(r.at)"/><td t-esc="r.device"/><td t-esc="r.by"/><td t-esc="r.reason"/><td t-esc="r.state"/></tr>
+                            </t>
+                        </tbody>
+                    </table>
+                </article>
+            </section>
+
+            <!-- ================= security and licences ================= -->
+            <section class="sg-grid" t-if="state.tab === 'security' and state.security">
+
+                <article class="sg-panel sg-wide" t-if="caps.sessions">
+                    <h2>Active browser sessions
+                        <button class="btn btn-sm btn-light sg-h2-btn" t-on-click="() => this.drill('sessions')">Open list</button>
+                    </h2>
+                    <div class="sg-table-scroll" t-if="state.security.sessions.length">
+                        <table class="sg-table compact">
+                            <thead><tr><th>User ID</th><th>Employee</th><th>Computer</th><th>IP</th><th>Last seen</th><th>Ends at</th><th/></tr></thead>
+                            <tbody>
+                                <t t-foreach="state.security.sessions" t-as="s" t-key="s.id">
+                                    <tr>
+                                        <td><code t-esc="s.login"/></td>
+                                        <td t-esc="s.employee or '—'"/>
+                                        <td t-esc="s.device"/>
+                                        <td><code t-esc="s.ip or '—'"/></td>
+                                        <td t-esc="when(s.last_seen)"/>
+                                        <td t-esc="when(s.expires_at)"/>
+                                        <td>
+                                            <button class="btn btn-sm btn-outline-danger" t-if="caps.sessions_manage"
+                                                    t-on-click="() => this.revokeSession(s)">Revoke</button>
+                                        </td>
+                                    </tr>
+                                </t>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p class="sg-empty" t-else="">Nobody is signed in to the Secure Browser.</p>
+                </article>
+
+                <article class="sg-panel" t-if="caps.alerts">
+                    <h2>Open security alerts
+                        <button class="btn btn-sm btn-light sg-h2-btn" t-on-click="() => this.drill('alerts')">Open list</button>
+                    </h2>
+                    <ul class="sg-list" t-if="state.security.alerts.length">
+                        <t t-foreach="state.security.alerts" t-as="a" t-key="a.id">
+                            <li>
+                                <button class="sg-list-row" t-on-click="() => this.openRecord('secure.guard.browser.alert', a.id)">
+                                    <span><span t-att-class="severityClass(a.severity)" t-esc="a.severity"/> <t t-esc="a.name"/>
+                                        <span class="sg-sub-inline">× <t t-esc="a.count"/> · <t t-esc="when(a.last_at)"/></span></span>
+                                    <i class="fa fa-angle-right"/>
+                                </button>
+                            </li>
+                        </t>
+                    </ul>
+                    <p class="sg-empty" t-else="">No open alerts.</p>
+                </article>
+
+                <article class="sg-panel" t-if="caps.events">
+                    <h2>Device alerts in range
+                        <button class="btn btn-sm btn-light sg-h2-btn" t-on-click="() => this.drill('device_alerts')">Open list</button>
+                    </h2>
+                    <ul class="sg-list" t-if="state.security.device_alerts.length">
+                        <t t-foreach="state.security.device_alerts" t-as="a" t-key="a_index">
+                            <li class="sg-list-row static">
+                                <span><span t-att-class="severityClass(a.severity)" t-esc="a.severity"/> <t t-esc="a.text"/>
+                                    <span class="sg-sub-inline"><t t-esc="a.device"/> · <t t-esc="when(a.at)"/></span></span>
+                            </li>
+                        </t>
+                    </ul>
+                    <p class="sg-empty" t-else="">No device alerts in this range.</p>
+                </article>
+
+                <article class="sg-panel" t-if="caps.licenses and state.summary">
+                    <h2>Licences expiring soon
+                        <button class="btn btn-sm btn-light sg-h2-btn" t-on-click="() => this.drill('licenses_active')">Manage licences</button>
+                    </h2>
+                    <ul class="sg-list" t-if="state.summary.licenses.length">
+                        <t t-foreach="state.summary.licenses" t-as="l" t-key="l.id">
+                            <li>
+                                <button class="sg-list-row" t-on-click="() => this.openRecord('secure.guard.license', l.id)">
+                                    <span><strong t-esc="l.name"/> <span class="sg-sub-inline"><t t-esc="l.type"/> · <t t-esc="l.label"/></span></span>
+                                    <span class="sg-pill warn"><t t-esc="l.days_remaining"/> days</span>
+                                </button>
+                            </li>
+                        </t>
+                    </ul>
+                    <p class="sg-empty" t-else="">No licence expires within 30 days.</p>
+                    <div class="sg-links" t-if="caps.licenses_manage">
+                        <button class="btn btn-sm btn-light" t-on-click="() => this.drill('licenses_expired')">Expired licences</button>
+                        <button class="btn btn-sm btn-primary" t-on-click="() => this.openAction('secure_guard_license.action_sg_generate_wizard')">Generate licence</button>
+                    </div>
+                </article>
+            </section>
+
+            <!-- ================= administration ================= -->
+            <section class="sg-grid" t-if="state.tab === 'admin' and state.security">
+                <article class="sg-panel sg-wide">
+                    <h2>Recent administrative actions</h2>
+                    <div class="sg-table-scroll" t-if="state.security.recent.length">
+                        <table class="sg-table compact">
+                            <thead><tr><th>Time</th><th>Area</th><th>Action</th><th>By</th><th>On</th><th>Note</th></tr></thead>
+                            <tbody>
+                                <t t-foreach="state.security.recent" t-as="r" t-key="r_index">
+                                    <tr>
+                                        <td t-esc="when(r.at)"/>
+                                        <td><span class="sg-badge sg-badge-violet" t-esc="r.source"/></td>
+                                        <td t-esc="r.event"/><td t-esc="r.actor or '—'"/>
+                                        <td t-esc="r.target"/><td class="sg-muted" t-esc="r.note"/>
+                                    </tr>
+                                </t>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p class="sg-empty" t-else="">Nothing recorded yet.</p>
+                </article>
+
+                <article class="sg-panel">
+                    <h2>Owner controls</h2>
+                    <div class="sg-links vertical">
+                        <button class="btn btn-light" t-on-click="() => this.drill('devices_pending')"><i class="fa fa-check-square-o"/> Review pending computers</button>
+                        <button class="btn btn-light" t-on-click="() => this.setTab('computers')"><i class="fa fa-sliders"/> Per-computer monitoring permissions</button>
+                        <button class="btn btn-light" t-if="caps.is_owner" t-on-click="() => this.openAction('secure_guard_monitoring.action_sg_mon_notice')"><i class="fa fa-file-text-o"/> Employee monitoring notice</button>
+                        <button class="btn btn-light" t-if="caps.is_manager" t-on-click="() => this.openAction('secure_guard_network.action_sg_office')"><i class="fa fa-building-o"/> Offices</button>
+                        <button class="btn btn-light" t-if="caps.sessions_manage" t-on-click="() => this.openAction('secure_guard_browser.action_sgb_user')"><i class="fa fa-user-circle-o"/> Browser users</button>
+                        <button class="btn btn-light" t-if="caps.sessions_manage" t-on-click="() => this.openAction('secure_guard_browser.action_sgb_policy')"><i class="fa fa-lock"/> Browser security policy</button>
+                        <button class="btn btn-light" t-if="caps.licenses_manage" t-on-click="() => this.openAction('secure_guard_license.action_sg_plan')"><i class="fa fa-key"/> Licence plans</button>
+                        <button class="btn btn-light" t-if="caps.capture_audit" t-on-click="() => this.openAction('secure_guard_capture.action_sg_capture_audit')"><i class="fa fa-list-alt"/> Capture audit log</button>
+                        <button class="btn btn-light" t-if="caps.audit" t-on-click="() => this.openAction('secure_guard_dashboard.action_sg_dash_audit')"><i class="fa fa-eye"/> Dashboard audit log</button>
+                    </div>
+                </article>
+            </section>
+
+            <footer class="sg-foot">
+                Figures are limited to what your role may see. Nothing here is collected covertly: employees see a notice and the agent shows its own status.
+            </footer>
+        </div>
+    </t>
+</templates>

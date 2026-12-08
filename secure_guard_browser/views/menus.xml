@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_sgb_root" name="Browser Users" parent="secure_guard_license.menu_sg_root"
+              sequence="15" groups="group_browser_viewer"/>
+    <menuitem id="menu_sgb_users" name="Browser Users" parent="menu_sgb_root" sequence="1"
+              action="action_sgb_user" groups="group_browser_viewer"/>
+    <menuitem id="menu_sgb_access" name="User Access" parent="menu_sgb_root" sequence="2"
+              action="action_sgb_access" groups="group_browser_viewer"/>
+    <menuitem id="menu_sgb_sessions" name="Active Sessions" parent="menu_sgb_root" sequence="3"
+              action="action_sgb_session_active" groups="group_browser_viewer"/>
+    <menuitem id="menu_sgb_log" name="Login History" parent="menu_sgb_root" sequence="4"
+              action="action_sgb_log" groups="group_browser_viewer"/>
+    <menuitem id="menu_sgb_alerts" name="Security Alerts" parent="menu_sgb_root" sequence="5"
+              action="action_sgb_alert" groups="group_browser_viewer"/>
+    <menuitem id="menu_sgb_policy" name="Password Policies" parent="menu_sgb_root" sequence="6"
+              action="action_sgb_policy" groups="group_browser_viewer"/>
+    <menuitem id="menu_sgb_config" name="Browser Configuration" parent="menu_sgb_root" sequence="7"
+              action="action_sgb_config" groups="group_browser_manager"/>
+</odoo>

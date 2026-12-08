@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_sg_multisite" name="Network &amp; Offices" parent="secure_guard_license.menu_sg_root"
+              sequence="30" groups="secure_guard_device.group_device_viewer"/>
+    <menuitem id="menu_sg_connections" name="Connection History" parent="menu_sg_multisite" sequence="1"
+              action="action_sg_connection" groups="secure_guard_device.group_device_viewer"/>
+    <menuitem id="menu_sg_reassignments" name="Reassignment History" parent="menu_sg_multisite" sequence="2"
+              action="action_sg_reassignment" groups="secure_guard_device.group_device_viewer"/>
+    <menuitem id="menu_sg_vpn_gateways" name="VPN Gateways" parent="secure_guard_license.menu_sg_config"
+              sequence="7" action="action_sg_vpn_gateway" groups="secure_guard_device.group_device_viewer"/>
+    <menuitem id="menu_sg_deployment" name="Server &amp; Tenant" parent="secure_guard_license.menu_sg_config"
+              sequence="8" action="action_sg_deployment" groups="secure_guard_device.group_device_viewer"/>
+</odoo>

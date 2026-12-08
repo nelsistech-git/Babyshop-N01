@@ -1,0 +1,227 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ================= Sessions ================= -->
+    <record id="view_sgb_session_tree" model="ir.ui.view">
+        <field name="name">secure.guard.browser.session.tree</field>
+        <field name="model">secure.guard.browser.session</field>
+        <field name="arch" type="xml">
+            <tree create="false" edit="false" decoration-muted="state != 'active'">
+                <field name="user_id"/>
+                <field name="employee_id"/>
+                <field name="device_id"/>
+                <field name="public_ip"/>
+                <field name="issued_at"/>
+                <field name="last_seen_at"/>
+                <field name="idle_expires_at"/>
+                <field name="expires_at"/>
+                <field name="state" widget="badge" decoration-success="state == 'active'"
+                       decoration-danger="state == 'revoked'"/>
+                <field name="end_reason" optional="show"/>
+                <button name="action_revoke" type="object" string="Revoke" icon="fa-ban"
+                        invisible="state != 'active'"
+                        groups="secure_guard_browser.group_browser_manager"
+                        confirm="End this session now? The browser is locked on its next request."/>
+            </tree>
+        </field>
+    </record>
+    <record id="view_sgb_session_form" model="ir.ui.view">
+        <field name="name">secure.guard.browser.session.form</field>
+        <field name="model">secure.guard.browser.session</field>
+        <field name="arch" type="xml">
+            <form create="false" edit="false">
+                <header>
+                    <button name="action_revoke" type="object" string="Revoke Session" class="btn-danger"
+                            invisible="state != 'active'"
+                            groups="secure_guard_browser.group_browser_manager"/>
+                    <field name="state" widget="statusbar" statusbar_visible="active,revoked,expired,closed"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="user_id"/>
+                            <field name="employee_id"/>
+                            <field name="device_id"/>
+                            <field name="public_ip"/>
+                        </group>
+                        <group>
+                            <field name="issued_at"/>
+                            <field name="last_seen_at"/>
+                            <field name="idle_expires_at"/>
+                            <field name="expires_at"/>
+                            <field name="refresh_count"/>
+                            <field name="ended_at"/>
+                            <field name="end_reason"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="view_sgb_session_search" model="ir.ui.view">
+        <field name="name">secure.guard.browser.session.search</field>
+        <field name="model">secure.guard.browser.session</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="user_id"/>
+                <field name="device_id"/>
+                <field name="public_ip"/>
+                <filter name="f_active" string="Active" domain="[('state', '=', 'active')]"/>
+                <filter name="f_revoked" string="Revoked" domain="[('state', '=', 'revoked')]"/>
+                <group expand="0" string="Group By">
+                    <filter name="g_user" string="User" context="{'group_by': 'user_id'}"/>
+                    <filter name="g_state" string="Status" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="action_sgb_session_active" model="ir.actions.act_window">
+        <field name="name">Active Sessions</field>
+        <field name="res_model">secure.guard.browser.session</field>
+        <field name="view_mode">tree,form</field>
+        <field name="domain">[('state', '=', 'active')]</field>
+    </record>
+    <record id="action_sgb_session" model="ir.actions.act_window">
+        <field name="name">Sessions</field>
+        <field name="res_model">secure.guard.browser.session</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <!-- ================= Login history ================= -->
+    <record id="view_sgb_log_tree" model="ir.ui.view">
+        <field name="name">secure.guard.browser.login.log.tree</field>
+        <field name="model">secure.guard.browser.login.log</field>
+        <field name="arch" type="xml">
+            <tree create="false" edit="false" decoration-danger="outcome == 'failure'"
+                  decoration-success="outcome == 'success'">
+                <field name="at"/>
+                <field name="event"/>
+                <field name="outcome" column_invisible="1"/>
+                <field name="user_id"/>
+                <field name="login_attempted"/>
+                <field name="device_id"/>
+                <field name="ip"/>
+                <field name="reason"/>
+                <field name="actor_user_id" optional="show"/>
+            </tree>
+        </field>
+    </record>
+    <record id="view_sgb_log_search" model="ir.ui.view">
+        <field name="name">secure.guard.browser.login.log.search</field>
+        <field name="model">secure.guard.browser.login.log</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="user_id"/>
+                <field name="login_attempted"/>
+                <field name="ip"/>
+                <field name="device_id"/>
+                <filter name="f_fail" string="Failures" domain="[('outcome', '=', 'failure')]"/>
+                <filter name="f_ok" string="Successful sign-ins" domain="[('event', '=', 'login_ok')]"/>
+                <filter name="f_admin" string="Administrator actions" domain="[('actor_user_id', '!=', False)]"/>
+                <filter name="f_today" string="Last 24 hours"
+                        domain="[('at', '&gt;=', (context_today() - datetime.timedelta(days=1)).strftime('%Y-%m-%d'))]"/>
+                <group expand="0" string="Group By">
+                    <filter name="g_user" string="User" context="{'group_by': 'user_id'}"/>
+                    <filter name="g_event" string="Event" context="{'group_by': 'event'}"/>
+                    <filter name="g_ip" string="IP address" context="{'group_by': 'ip'}"/>
+                    <filter name="g_day" string="Day" context="{'group_by': 'at:day'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="action_sgb_log" model="ir.actions.act_window">
+        <field name="name">Login History</field>
+        <field name="res_model">secure.guard.browser.login.log</field>
+        <field name="view_mode">tree</field>
+    </record>
+
+    <!-- ================= Security alerts ================= -->
+    <record id="view_sgb_alert_tree" model="ir.ui.view">
+        <field name="name">secure.guard.browser.alert.tree</field>
+        <field name="model">secure.guard.browser.alert</field>
+        <field name="arch" type="xml">
+            <tree create="false" decoration-danger="severity == 'high' and state != 'resolved'"
+                  decoration-warning="severity == 'medium' and state != 'resolved'"
+                  decoration-muted="state == 'resolved'">
+                <field name="last_at"/>
+                <field name="name"/>
+                <field name="kind"/>
+                <field name="severity" widget="badge" decoration-danger="severity == 'high'"
+                       decoration-warning="severity == 'medium'"/>
+                <field name="user_id"/>
+                <field name="ip"/>
+                <field name="count"/>
+                <field name="state" widget="badge"/>
+                <button name="action_acknowledge" type="object" string="Acknowledge" icon="fa-eye"
+                        invisible="state != 'new'" groups="secure_guard_browser.group_browser_manager"/>
+                <button name="action_resolve" type="object" string="Resolve" icon="fa-check"
+                        invisible="state == 'resolved'" groups="secure_guard_browser.group_browser_manager"/>
+            </tree>
+        </field>
+    </record>
+    <record id="view_sgb_alert_form" model="ir.ui.view">
+        <field name="name">secure.guard.browser.alert.form</field>
+        <field name="model">secure.guard.browser.alert</field>
+        <field name="arch" type="xml">
+            <form create="false">
+                <header>
+                    <button name="action_acknowledge" type="object" string="Acknowledge" class="btn-primary"
+                            invisible="state != 'new'" groups="secure_guard_browser.group_browser_manager"/>
+                    <button name="action_resolve" type="object" string="Resolve"
+                            invisible="state == 'resolved'" groups="secure_guard_browser.group_browser_manager"/>
+                    <field name="state" widget="statusbar" statusbar_visible="new,acknowledged,resolved"/>
+                </header>
+                <sheet>
+                    <h1><field name="name"/></h1>
+                    <group>
+                        <group>
+                            <field name="kind"/>
+                            <field name="severity"/>
+                            <field name="user_id"/>
+                            <field name="login_attempted"/>
+                            <field name="device_id"/>
+                            <field name="ip"/>
+                        </group>
+                        <group>
+                            <field name="count"/>
+                            <field name="first_at"/>
+                            <field name="last_at"/>
+                            <field name="handled_by"/>
+                            <field name="handled_on"/>
+                        </group>
+                    </group>
+                    <field name="message"/>
+                    <field name="resolution_note" invisible="not resolution_note"/>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+    <record id="view_sgb_alert_search" model="ir.ui.view">
+        <field name="name">secure.guard.browser.alert.search</field>
+        <field name="model">secure.guard.browser.alert</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="user_id"/>
+                <field name="ip"/>
+                <filter name="f_open" string="Open" domain="[('state', '!=', 'resolved')]"/>
+                <filter name="f_new" string="New" domain="[('state', '=', 'new')]"/>
+                <filter name="f_high" string="High severity" domain="[('severity', '=', 'high')]"/>
+                <group expand="0" string="Group By">
+                    <filter name="g_kind" string="Type" context="{'group_by': 'kind'}"/>
+                    <filter name="g_sev" string="Severity" context="{'group_by': 'severity'}"/>
+                    <filter name="g_state" string="Status" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="action_sgb_alert" model="ir.actions.act_window">
+        <field name="name">Security Alerts</field>
+        <field name="res_model">secure.guard.browser.alert</field>
+        <field name="view_mode">tree,form</field>
+        <field name="context">{'search_default_f_open': 1}</field>
+    </record>
+</odoo>

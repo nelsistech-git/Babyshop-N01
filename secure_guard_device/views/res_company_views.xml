@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_company_form_secure_guard_device" model="ir.ui.view">
+        <field name="name">res.company.form.secure.guard.device</field>
+        <field name="model">res.company</field>
+        <field name="inherit_id" ref="secure_guard_license.view_company_form_secure_guard"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[@name='secure_guard']" position="inside">
+                <group string="Agents and computers">
+                    <group>
+                        <field name="sg_device_require_assignment"/>
+                        <field name="sg_agent_heartbeat_seconds"/>
+                        <field name="sg_agent_offline_after_seconds"/>
+                    </group>
+                    <group>
+                        <field name="sg_policy_validity_hours"/>
+                        <field name="sg_health_interval_seconds"/>
+                        <field name="sg_health_retention_days"/>
+                    </group>
+                </group>
+            </xpath>
+        </field>
+    </record>
+</odoo>

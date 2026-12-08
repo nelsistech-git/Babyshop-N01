@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_sgb_policy_tree" model="ir.ui.view">
+        <field name="name">secure.guard.browser.policy.tree</field>
+        <field name="model">secure.guard.browser.policy</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="company_id"/>
+                <field name="min_length"/>
+                <field name="max_failed_attempts"/>
+                <field name="lockout_minutes"/>
+                <field name="idle_timeout_minutes"/>
+                <field name="session_max_hours"/>
+            </tree>
+        </field>
+    </record>
+    <record id="view_sgb_policy_form" model="ir.ui.view">
+        <field name="name">secure.guard.browser.policy.form</field>
+        <field name="model">secure.guard.browser.policy</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <h1><field name="name"/></h1>
+                    <group>
+                        <field name="company_id" groups="base.group_multi_company"/>
+                    </group>
+                    <group>
+                        <group string="Password rules">
+                            <field name="min_length"/>
+                            <field name="require_upper"/>
+                            <field name="require_lower"/>
+                            <field name="require_digit"/>
+                            <field name="require_symbol"/>
+                            <field name="history_count"/>
+                            <field name="max_age_days"/>
+                        </group>
+                        <group string="Temporary passwords">
+                            <field name="temp_password_length"/>
+                            <field name="temp_password_hours"/>
+                        </group>
+                        <group string="Lockout">
+                            <field name="max_failed_attempts"/>
+                            <field name="failure_window_minutes"/>
+                            <field name="lockout_minutes"/>
+                        </group>
+                        <group string="Sessions">
+                            <field name="idle_timeout_minutes"/>
+                            <field name="session_max_hours"/>
+                            <field name="max_concurrent_sessions"/>
+                        </group>
+                        <group string="Alerts">
+                            <field name="alert_after_failures"/>
+                            <field name="alert_ip_threshold"/>
+                            <field name="notify_managers"/>
+                        </group>
+                    </group>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+    <record id="action_sgb_policy" model="ir.actions.act_window">
+        <field name="name">Password Policies</field>
+        <field name="res_model">secure.guard.browser.policy</field>
+        <field name="view_mode">tree,form</field>
+        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">Create the security policy for a company</p>
+            <p>Until one exists, safe defaults apply (12-character passwords, lockout after 5 failures, 30-minute idle timeout).</p></field>
+    </record>
+
+    <record id="view_sgb_config_form" model="ir.ui.view">
+        <field name="name">secure.guard.browser.config.form</field>
+        <field name="model">secure.guard.browser.config</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <h1><field name="name"/></h1>
+                    <group>
+                        <field name="company_id" groups="base.group_multi_company"/>
+                        <field name="erp_url" placeholder="https://erp.companydomain.com/web"/>
+                        <field name="homepage" placeholder="Defaults to the ERP address"/>
+                    </group>
+                    <notebook>
+                        <page string="Browsing">
+                            <group>
+                                <group string="Search and home page">
+                                    <field name="search_engine"/>
+                                    <field name="custom_search_url" invisible="search_engine != 'custom'" required="search_engine == 'custom'"/>
+                                    <field name="allow_user_search_engine"/>
+                                    <field name="allow_user_homepage"/>
+                                </group>
+                                <group string="Tabs and pop-ups">
+                                    <field name="popups"/>
+                                    <field name="max_tabs"/>
+                                </group>
+                            </group>
+                        </page>
+                        <page string="Downloads">
+                            <group>
+                                <field name="downloads_enabled"/>
+                                <field name="download_ask_location" invisible="not downloads_enabled"/>
+                                <field name="download_blocked_extensions" invisible="not downloads_enabled" placeholder="Empty = built-in list"/>
+                                <field name="download_max_size_mb" invisible="not downloads_enabled"/>
+                            </group>
+                        </page>
+                        <page string="Website permissions">
+                            <group>
+                                <field name="perm_geolocation"/><field name="perm_notifications"/><field name="perm_media"/>
+                                <field name="perm_clipboard_read"/><field name="perm_fullscreen"/><field name="perm_clipboard_write"/>
+                            </group>
+                            <p class="text-muted">Camera, microphone and location can never be allowed silently: the user is always asked.</p>
+                        </page>
+                        <page string="Privacy and data">
+                            <group>
+                                <field name="cookie_retention"/>
+                                <field name="cookie_days" invisible="cookie_retention != 'days'"/>
+                                <field name="history_days"/>
+                                <field name="clear_cache_on_close"/>
+                            </group>
+                            <p class="text-muted">Private browsing removes data from the user's computer. It does not hide the user's
+                                activity from the internet provider, the network administrator, websites or the ERP server.</p>
+                        </page>
+                        <page string="Access and locking">
+                            <group>
+                                <group string="Websites">
+                                    <field name="allowed_domains" placeholder="One domain per line. Leave empty to allow all."/>
+                                    <field name="blocked_domains" placeholder="One domain per line"/>
+                                </group>
+                                <group string="Locking">
+                                    <field name="idle_lock_minutes"/>
+                                    <field name="lock_on_screen_lock"/>
+                                </group>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+    <record id="view_sgb_config_tree" model="ir.ui.view">
+        <field name="name">secure.guard.browser.config.tree</field>
+        <field name="model">secure.guard.browser.config</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="company_id"/>
+                <field name="erp_url"/>
+                <field name="homepage"/>
+            </tree>
+        </field>
+    </record>
+    <record id="action_sgb_config" model="ir.actions.act_window">
+        <field name="name">Browser Configuration</field>
+        <field name="res_model">secure.guard.browser.config</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+</odoo>

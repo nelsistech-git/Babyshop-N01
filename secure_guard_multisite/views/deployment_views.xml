@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_sg_deployment_tree" model="ir.ui.view">
+        <field name="name">secure.guard.deployment.tree</field>
+        <field name="model">secure.guard.deployment</field>
+        <field name="arch" type="xml">
+            <tree create="false" decoration-danger="last_check_status == 'fail'"
+                  decoration-warning="last_check_status == 'warn'">
+                <field name="company_id"/>
+                <field name="tenant_slug"/>
+                <field name="base_url"/>
+                <field name="last_check_status" widget="badge"/>
+                <field name="last_check_at"/>
+            </tree>
+        </field>
+    </record>
+    <record id="view_sg_deployment_form" model="ir.ui.view">
+        <field name="name">secure.guard.deployment.form</field>
+        <field name="model">secure.guard.deployment</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_run_diagnostics" type="object" string="Run diagnostics"
+                            class="btn-primary"/>
+                    <button name="action_export_client_config" type="object"
+                            string="Client configuration"
+                            groups="secure_guard_device.group_device_owner"/>
+                </header>
+                <sheet>
+                    <div class="oe_title"><h1><field name="company_id" readonly="id"/></h1></div>
+                    <group>
+                        <group string="This deployment">
+                            <field name="tenant_slug"/>
+                            <field name="deployment_id"/>
+                            <field name="base_url" placeholder="https://erp.companydomain.com"/>
+                            <field name="api_path"/>
+                        </group>
+                        <group string="Overview">
+                            <field name="device_count"/>
+                            <field name="office_count"/>
+                            <field name="last_check_status" widget="badge"/>
+                            <field name="last_check_at"/>
+                        </group>
+                    </group>
+                    <group string="Moving the server">
+                        <field name="successor_origins" nolabel="1" colspan="2"
+                               placeholder="https://new-erp.companydomain.com"/>
+                        <div class="text-muted" colspan="2">
+                            Installed software follows a new address only if it was listed here
+                            first. Add it, save, wait until installations have connected, then
+                            change the server address above (the old address then becomes a
+                            successor automatically so late installations still work).
+                        </div>
+                    </group>
+                    <group string="Last diagnostics" invisible="not last_check_at">
+                        <field name="check_html" nolabel="1" colspan="2"/>
+                    </group>
+                    <field name="note" placeholder="Notes"/>
+                </sheet>
+                <div class="oe_chatter"><field name="message_ids"/></div>
+            </form>
+        </field>
+    </record>
+    <record id="action_sg_deployment" model="ir.actions.act_window">
+        <field name="name">Server &amp; Tenant</field>
+        <field name="res_model">secure.guard.deployment</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+</odoo>

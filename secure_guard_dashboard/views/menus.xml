@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_sg_dashboard_root" name="Guard Dashboard" sequence="5"
+              web_icon="secure_guard_dashboard,static/description/icon.png"
+              groups="secure_guard_device.group_device_viewer,secure_guard_reports.group_report_team"/>
+    <menuitem id="menu_sg_owner_dashboard" name="Owner Dashboard" parent="menu_sg_dashboard_root"
+              sequence="1" action="action_sg_owner_dashboard"
+              groups="secure_guard_device.group_device_viewer,secure_guard_reports.group_report_team"/>
+    <menuitem id="menu_sg_dash_audit" name="Dashboard Audit Log" parent="menu_sg_dashboard_root"
+              sequence="90" action="action_sg_dash_audit" groups="group_dashboard_owner"/>
+</odoo>

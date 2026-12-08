@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Pictures of an employee's screen are the most sensitive thing this platform stores, so
+         reading them is its own role. It is NOT implied by Device Owner: grant it explicitly,
+         to the few people who need to review captures. -->
+    <record id="group_capture_reviewer" model="res.groups">
+        <field name="name">Screenshot Reviewer (employee screen captures)</field>
+        <field name="category_id" ref="secure_guard_license.module_category_secure_guard"/>
+        <field name="implied_ids" eval="[(4, ref('secure_guard_device.group_device_viewer'))]"/>
+        <field name="comment">Can open screenshots of the computers of its own company. Every viewing is written to the capture audit log.</field>
+    </record>
+
+    <!-- Tenant isolation: global rules, they apply to every non-superuser. -->
+    <record id="rule_screenshot_company" model="ir.rule">
+        <field name="name">Screenshot: own companies only</field>
+        <field name="model_id" ref="model_secure_guard_screenshot"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_camera_session_company" model="ir.rule">
+        <field name="name">Camera session: own companies only</field>
+        <field name="model_id" ref="model_secure_guard_camera_session"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_capture_audit_company" model="ir.rule">
+        <field name="name">Capture audit: own companies only</field>
+        <field name="model_id" ref="model_secure_guard_capture_audit"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+</odoo>

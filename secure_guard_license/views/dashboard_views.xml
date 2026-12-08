@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_sg_dashboard_form" model="ir.ui.view">
+        <field name="name">secure.guard.license.dashboard.form</field>
+        <field name="model">secure.guard.license.dashboard</field>
+        <field name="arch" type="xml">
+            <form create="false" edit="false" delete="false" string="Licence Dashboard">
+                <sheet>
+                    <h2 class="mb-3">Licence overview</h2>
+                    <div class="row g-3 mb-4">
+                        <div class="col-6 col-md-3">
+                            <button name="action_open_active" type="object" class="btn btn-light border w-100 text-start p-3">
+                                <div class="fs-1 fw-bold text-success"><field name="active_count"/></div>
+                                <div class="text-muted">Active licences</div>
+                            </button>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <button name="action_open_expiring" type="object" class="btn btn-light border w-100 text-start p-3">
+                                <div class="fs-1 fw-bold text-warning"><field name="expiring_count"/></div>
+                                <div class="text-muted">Expiring in 30 days</div>
+                            </button>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <button name="action_open_expired" type="object" class="btn btn-light border w-100 text-start p-3">
+                                <div class="fs-1 fw-bold text-danger"><field name="expired_count"/></div>
+                                <div class="text-muted">Expired licences</div>
+                            </button>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <button name="action_open_suspended" type="object" class="btn btn-light border w-100 text-start p-3">
+                                <div class="fs-1 fw-bold text-warning"><field name="suspended_count"/></div>
+                                <div class="text-muted">Suspended licences</div>
+                            </button>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <button name="action_open_draft" type="object" class="btn btn-light border w-100 text-start p-3">
+                                <div class="fs-1 fw-bold"><field name="draft_count"/></div>
+                                <div class="text-muted">Issued, not started</div>
+                            </button>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <button name="action_open_revoked" type="object" class="btn btn-light border w-100 text-start p-3">
+                                <div class="fs-1 fw-bold text-danger"><field name="revoked_count"/></div>
+                                <div class="text-muted">Revoked licences</div>
+                            </button>
+                        </div>
+                    </div>
+
+                    <h2 class="mb-3">Installations</h2>
+                    <div class="row g-3 mb-4">
+                        <div class="col-6 col-md-3">
+                            <button name="action_open_devices" type="object" class="btn btn-light border w-100 text-start p-3">
+                                <div class="fs-1 fw-bold"><field name="active_devices"/></div>
+                                <div class="text-muted">Active devices</div>
+                            </button>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <button name="action_open_browsers" type="object" class="btn btn-light border w-100 text-start p-3">
+                                <div class="fs-1 fw-bold"><field name="active_browsers"/></div>
+                                <div class="text-muted">Browser installs</div>
+                            </button>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <button name="action_open_agents" type="object" class="btn btn-light border w-100 text-start p-3">
+                                <div class="fs-1 fw-bold"><field name="active_agents"/></div>
+                                <div class="text-muted">Agent installs</div>
+                            </button>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <button name="action_open_unassigned" type="object" class="btn btn-light border w-100 text-start p-3">
+                                <div class="fs-1 fw-bold text-warning"><field name="unassigned_devices"/></div>
+                                <div class="text-muted">Devices without an employee</div>
+                            </button>
+                        </div>
+                    </div>
+
+                    <h2 class="mb-3">Last 7 days</h2>
+                    <div class="row g-3">
+                        <div class="col-6 col-md-3">
+                            <div class="border rounded p-3">
+                                <div class="fs-1 fw-bold"><field name="activations_7d"/></div>
+                                <div class="text-muted">New activations</div>
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <button name="action_open_denied" type="object" class="btn btn-light border w-100 text-start p-3">
+                                <div class="fs-1 fw-bold text-danger"><field name="denied_7d"/></div>
+                                <div class="text-muted">Denied / suspicious attempts</div>
+                            </button>
+                        </div>
+                    </div>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_sg_dashboard" model="ir.actions.server">
+        <field name="name">Licence Dashboard</field>
+        <field name="model_id" ref="model_secure_guard_license_dashboard"/>
+        <field name="state">code</field>
+        <field name="code">action = model.action_open_dashboard()</field>
+    </record>
+</odoo>

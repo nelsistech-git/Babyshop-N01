@@ -1,0 +1,232 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_sg_device_tree" model="ir.ui.view">
+        <field name="name">secure.guard.device.tree</field>
+        <field name="model">secure.guard.device</field>
+        <field name="arch" type="xml">
+            <tree create="false" delete="false"
+                  decoration-warning="state == 'pending'"
+                  decoration-danger="state == 'revoked'"
+                  decoration-muted="state == 'suspended' or display_status == 'offline'">
+                <field name="state" column_invisible="1"/>
+                <field name="code"/>
+                <field name="name"/>
+                <field name="os"/>
+                <field name="employee_id"/>
+                <field name="department_id" optional="show"/>
+                <field name="office_id" optional="show"/>
+                <field name="public_ip" optional="show"/>
+                <field name="agent_version" optional="show"/>
+                <field name="registered_at" optional="hide"/>
+                <field name="last_connection"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+                <field name="display_status" string="Status" widget="badge"
+                       decoration-success="display_status == 'approved'"
+                       decoration-warning="display_status in ('pending', 'suspended')"
+                       decoration-danger="display_status == 'revoked'"
+                       decoration-muted="display_status == 'offline'"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_sg_device_form" model="ir.ui.view">
+        <field name="name">secure.guard.device.form</field>
+        <field name="model">secure.guard.device</field>
+        <field name="arch" type="xml">
+            <form create="false" delete="false">
+                <header>
+                    <button name="action_approve" type="object" string="Approve"
+                            class="btn-primary" invisible="state != 'pending'"
+                            groups="secure_guard_device.group_device_owner"
+                            confirm="Approve this computer? From now on it may send its heartbeat and device health."/>
+                    <button name="action_open_reason_wizard" type="object" string="Reject"
+                            context="{'sg_reason_action': 'reject'}" invisible="state != 'pending'"
+                            groups="secure_guard_device.group_device_owner"/>
+                    <button name="action_open_reason_wizard" type="object" string="Suspend"
+                            context="{'sg_reason_action': 'suspend'}" invisible="state != 'approved'"
+                            groups="secure_guard_device.group_device_manager"/>
+                    <button name="action_resume" type="object" string="Resume"
+                            class="btn-primary" invisible="state != 'suspended'"
+                            groups="secure_guard_device.group_device_owner"/>
+                    <button name="action_open_reason_wizard" type="object" string="Revoke"
+                            context="{'sg_reason_action': 'revoke'}" class="btn-danger"
+                            invisible="state not in ('pending', 'approved', 'suspended')"
+                            groups="secure_guard_device.group_device_owner"/>
+                    <button name="action_reinstate" type="object" string="Allow to enrol again"
+                            invisible="state != 'revoked'"
+                            groups="secure_guard_device.group_device_owner"
+                            confirm="The computer goes back to Pending. Its agent must be enrolled again with a licence serial, and you must approve it again."/>
+                    <button name="action_verify_log_chain" type="object" string="Verify Log"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="pending,approved,suspended,revoked"/>
+                </header>
+                <sheet>
+                    <widget name="web_ribbon" title="Revoked" bg_color="text-bg-danger"
+                            invisible="state != 'revoked'"/>
+                    <widget name="web_ribbon" title="Suspended" bg_color="text-bg-warning"
+                            invisible="state != 'suspended'"/>
+                    <widget name="web_ribbon" title="Offline" bg_color="text-bg-secondary"
+                            invisible="display_status != 'offline'"/>
+                    <div class="alert alert-warning" role="alert" invisible="state != 'pending'">
+                        <strong>Waiting for your decision.</strong>
+                        Nothing is accepted from this computer except its description until it is
+                        approved. Assign an employee and an office, then approve or reject it.
+                    </div>
+                    <div class="oe_title">
+                        <h1><field name="name"/></h1>
+                        <h3 class="text-muted"><field name="code"/></h3>
+                    </div>
+                    <group>
+                        <group string="Computer">
+                            <field name="os"/>
+                            <field name="os_version"/>
+                            <field name="agent_version"/>
+                            <field name="fingerprint_short"/>
+                            <field name="agent_install_id" groups="base.group_no_one"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="company_id" invisible="1" groups="!base.group_multi_company"/>
+                        </group>
+                        <group string="Assignment">
+                            <field name="employee_id" options="{'no_create': True}"
+                                   readonly="state == 'revoked'"/>
+                            <field name="department_id"/>
+                            <field name="office_id" options="{'no_create': True}"
+                                   readonly="state == 'revoked'"/>
+                            <field name="suggested_office_id" invisible="office_id or not suggested_office_id"/>
+                            <button name="action_use_suggested_office" type="object"
+                                    string="Use the suggested office" class="btn-link"
+                                    invisible="office_id or not suggested_office_id"/>
+                        </group>
+                        <group string="Connection">
+                            <field name="display_status" widget="badge"
+                                   decoration-success="display_status == 'approved'"
+                                   decoration-warning="display_status in ('pending', 'suspended')"
+                                   decoration-danger="display_status == 'revoked'"
+                                   decoration-muted="display_status == 'offline'"/>
+                            <field name="public_ip"/>
+                            <field name="registered_at"/>
+                            <field name="last_connection"/>
+                        </group>
+                        <group string="Decision" invisible="not decided_on">
+                            <field name="decided_by"/>
+                            <field name="decided_on"/>
+                            <field name="state_reason"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Health" name="health">
+                            <group>
+                                <group>
+                                    <field name="last_health_at"/>
+                                    <field name="last_uptime_seconds"/>
+                                    <field name="last_pending_reboot"/>
+                                </group>
+                                <group>
+                                    <field name="last_disk_free_percent"/>
+                                    <field name="last_memory_used_percent"/>
+                                    <field name="last_cpu_load_percent"/>
+                                </group>
+                            </group>
+                            <field name="health_ids" nolabel="1">
+                                <tree>
+                                    <field name="collected_at"/>
+                                    <field name="disk_free_percent"/>
+                                    <field name="memory_used_percent"/>
+                                    <field name="cpu_load_percent"/>
+                                    <field name="uptime_seconds"/>
+                                    <field name="pending_reboot"/>
+                                    <field name="delay_seconds"/>
+                                </tree>
+                            </field>
+                        </page>
+                        <page string="Policy" name="policy">
+                            <group>
+                                <field name="policy_version"/>
+                                <field name="policy_applied_version"/>
+                                <field name="policy_applied_on"/>
+                                <field name="policy_hash" groups="base.group_no_one"/>
+                            </group>
+                            <div class="text-muted">
+                                This phase delivers a signed policy that enables device health
+                                reporting only. Application, website, USB, screenshot and camera
+                                collection are always disabled until the monitoring phase.
+                            </div>
+                        </page>
+                        <page string="Event Log" name="log">
+                            <field name="log_ids" nolabel="1">
+                                <tree>
+                                    <field name="at"/>
+                                    <field name="event"/>
+                                    <field name="actor_type"/>
+                                    <field name="actor_user_id"/>
+                                    <field name="ip"/>
+                                    <field name="note"/>
+                                </tree>
+                            </field>
+                        </page>
+                        <page string="Notes" name="notes">
+                            <field name="note" placeholder="Internal notes"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_sg_device_search" model="ir.ui.view">
+        <field name="name">secure.guard.device.search</field>
+        <field name="model">secure.guard.device</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="code"/>
+                <field name="employee_id"/>
+                <field name="department_id"/>
+                <field name="office_id"/>
+                <field name="public_ip"/>
+                <filter name="pending" string="Pending approval" domain="[('state', '=', 'pending')]"/>
+                <filter name="approved" string="Approved" domain="[('state', '=', 'approved')]"/>
+                <filter name="offline" string="Offline" domain="[('display_status', '=', 'offline')]"/>
+                <filter name="suspended" string="Suspended" domain="[('state', '=', 'suspended')]"/>
+                <filter name="revoked" string="Revoked" domain="[('state', '=', 'revoked')]"/>
+                <separator/>
+                <filter name="unassigned" string="No employee" domain="[('employee_id', '=', False)]"/>
+                <filter name="no_office" string="No office" domain="[('office_id', '=', False)]"/>
+                <group expand="0" string="Group by">
+                    <filter name="g_status" string="Status" context="{'group_by': 'display_status'}"/>
+                    <filter name="g_office" string="Office" context="{'group_by': 'office_id'}"/>
+                    <filter name="g_dept" string="Department" context="{'group_by': 'department_id'}"/>
+                    <filter name="g_employee" string="Employee" context="{'group_by': 'employee_id'}"/>
+                    <filter name="g_os" string="Operating system" context="{'group_by': 'os'}"/>
+                    <filter name="g_version" string="Agent version" context="{'group_by': 'agent_version'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_sg_device_all" model="ir.actions.act_window">
+        <field name="name">Computers</field>
+        <field name="res_model">secure.guard.device</field>
+        <field name="view_mode">tree,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No computer has registered yet</p>
+            <p>Install the Secure Guard agent on a company computer and enrol it with a licence
+               serial. It appears here as Pending until you approve it.</p>
+        </field>
+    </record>
+
+    <record id="action_sg_device_pending" model="ir.actions.act_window">
+        <field name="name">Pending Approvals</field>
+        <field name="res_model">secure.guard.device</field>
+        <field name="view_mode">tree,form</field>
+        <field name="domain">[('state', '=', 'pending')]</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Nothing is waiting for approval</p>
+        </field>
+    </record>
+</odoo>

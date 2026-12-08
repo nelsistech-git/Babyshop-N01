@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="group_browser_viewer" model="res.groups">
+        <field name="name">Browser Users Viewer (read-only)</field>
+        <field name="category_id" ref="secure_guard_license.module_category_secure_guard"/>
+        <field name="implied_ids" eval="[(4, ref('secure_guard_license.group_license_viewer'))]"/>
+        <field name="comment">Can see browser users, sessions, login history and alerts. Intended for auditors and owners.</field>
+    </record>
+
+    <record id="group_browser_manager" model="res.groups">
+        <field name="name">Browser Users Manager</field>
+        <field name="category_id" ref="secure_guard_license.module_category_secure_guard"/>
+        <field name="implied_ids" eval="[(4, ref('group_browser_viewer'))]"/>
+        <field name="comment">Can create and activate browser users, issue temporary passwords, suspend, revoke sessions, grant device access and edit password policies.</field>
+        <field name="users" eval="[(4, ref('base.user_root')), (4, ref('base.user_admin'))]"/>
+    </record>
+
+    <!-- Tenant isolation: global rules, they apply to every non-superuser. -->
+    <record id="rule_browser_user_company" model="ir.rule">
+        <field name="name">Browser user: own companies only</field>
+        <field name="model_id" ref="model_secure_guard_browser_user"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_browser_access_company" model="ir.rule">
+        <field name="name">Browser access: own companies only</field>
+        <field name="model_id" ref="model_secure_guard_browser_access"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_browser_session_company" model="ir.rule">
+        <field name="name">Browser session: own companies only</field>
+        <field name="model_id" ref="model_secure_guard_browser_session"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_browser_log_company" model="ir.rule">
+        <field name="name">Login history: own companies only</field>
+        <field name="model_id" ref="model_secure_guard_browser_login_log"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_browser_alert_company" model="ir.rule">
+        <field name="name">Security alert: own companies only</field>
+        <field name="model_id" ref="model_secure_guard_browser_alert"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_browser_policy_company" model="ir.rule">
+        <field name="name">Security policy: own companies only</field>
+        <field name="model_id" ref="model_secure_guard_browser_policy"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_browser_config_company" model="ir.rule">
+        <field name="name">Browser configuration: own companies only</field>
+        <field name="model_id" ref="model_secure_guard_browser_config"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+</odoo>

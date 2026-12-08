@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="module_category_secure_guard" model="ir.module.category">
+        <field name="name">Secure Guard</field>
+        <field name="description">Licensing, devices and monitoring for Secure Browser.</field>
+        <field name="sequence">60</field>
+    </record>
+
+    <record id="group_license_viewer" model="res.groups">
+        <field name="name">Licence Viewer (read-only)</field>
+        <field name="category_id" ref="module_category_secure_guard"/>
+        <field name="comment">Can see licences, activations, devices and the event log. Intended for auditors and owners.</field>
+    </record>
+
+    <record id="group_license_manager" model="res.groups">
+        <field name="name">Licence Manager</field>
+        <field name="category_id" ref="module_category_secure_guard"/>
+        <field name="implied_ids" eval="[(4, ref('group_license_viewer'))]"/>
+        <field name="comment">Can generate, activate, suspend, renew and revoke licences and assign devices. Assigning devices to employees also needs the Employees: Officer right.</field>
+        <field name="users" eval="[(4, ref('base.user_root')), (4, ref('base.user_admin'))]"/>
+    </record>
+
+    <!-- Multi-company / tenant isolation. Global rules: they apply to every non-superuser. -->
+    <record id="rule_license_company" model="ir.rule">
+        <field name="name">Licence: own companies only</field>
+        <field name="model_id" ref="model_secure_guard_license"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_activation_company" model="ir.rule">
+        <field name="name">Activation: own companies only</field>
+        <field name="model_id" ref="model_secure_guard_license_activation"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_device_company" model="ir.rule">
+        <field name="name">Licensed device: own companies only</field>
+        <field name="model_id" ref="model_secure_guard_license_device"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_log_company" model="ir.rule">
+        <field name="name">Licence log: own companies only</field>
+        <field name="model_id" ref="model_secure_guard_license_log"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_plan_company" model="ir.rule">
+        <field name="name">Plan: shared or own companies</field>
+        <field name="model_id" ref="model_secure_guard_license_plan"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+    </record>
+</odoo>

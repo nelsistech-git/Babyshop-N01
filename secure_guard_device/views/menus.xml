@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_sg_computers" name="Computers" parent="secure_guard_license.menu_sg_root"
+              sequence="15" groups="group_device_viewer"/>
+    <menuitem id="menu_sg_computers_pending" name="Pending Approvals" parent="menu_sg_computers"
+              sequence="1" action="action_sg_device_pending" groups="group_device_viewer"/>
+    <menuitem id="menu_sg_computers_all" name="All Computers" parent="menu_sg_computers"
+              sequence="2" action="action_sg_device_all" groups="group_device_viewer"/>
+    <menuitem id="menu_sg_computers_health" name="Device Health" parent="menu_sg_computers"
+              sequence="3" action="action_sg_device_health" groups="group_device_viewer"/>
+    <menuitem id="menu_sg_computers_log" name="Device Log" parent="menu_sg_computers"
+              sequence="4" action="action_sg_device_log" groups="group_device_viewer"/>
+
+    <menuitem id="menu_sg_offices" name="Offices" parent="secure_guard_license.menu_sg_config"
+              sequence="5" action="secure_guard_network.action_sg_office"
+              groups="secure_guard_network.group_office_viewer"/>
+    <menuitem id="menu_sg_agent_releases" name="Agent Releases"
+              parent="secure_guard_license.menu_sg_config" sequence="6"
+              action="action_sg_agent_release" groups="group_device_owner"/>
+</odoo>

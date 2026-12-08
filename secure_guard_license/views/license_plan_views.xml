@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_sg_plan_tree" model="ir.ui.view">
+        <field name="name">secure.guard.license.plan.tree</field>
+        <field name="model">secure.guard.license.plan</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="code"/>
+                <field name="license_type"/>
+                <field name="duration_days"/>
+                <field name="max_devices"/>
+                <field name="max_browser"/>
+                <field name="max_agent"/>
+                <field name="offline_grace_days"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_sg_plan_form" model="ir.ui.view">
+        <field name="name">secure.guard.license.plan.form</field>
+        <field name="model">secure.guard.license.plan</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger"
+                            invisible="active"/>
+                    <group>
+                        <group string="Plan">
+                            <field name="name"/>
+                            <field name="code"/>
+                            <field name="license_type"/>
+                            <field name="active" invisible="1"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                        <group string="Terms">
+                            <field name="duration_days"/>
+                            <field name="offline_grace_days"/>
+                        </group>
+                    </group>
+                    <group string="Installation limits">
+                        <group>
+                            <field name="max_devices"/>
+                            <field name="max_browser"/>
+                            <field name="max_agent"/>
+                        </group>
+                        <group>
+                            <div class="text-muted">
+                                Device limit counts distinct computers. Browser and Agent limits count
+                                installations of each product. A computer running both uses one device
+                                seat and one seat of each product.
+                            </div>
+                        </group>
+                    </group>
+                    <field name="description" placeholder="Notes"/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_sg_plan_search" model="ir.ui.view">
+        <field name="name">secure.guard.license.plan.search</field>
+        <field name="model">secure.guard.license.plan</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="code"/>
+                <filter name="archived" string="Archived" domain="[('active', '=', False)]"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_type" string="Type" context="{'group_by': 'license_type'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_sg_plan" model="ir.actions.act_window">
+        <field name="name">Licence Plans</field>
+        <field name="res_model">secure.guard.license.plan</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+</odoo>

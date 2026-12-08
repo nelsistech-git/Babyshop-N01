@@ -1,0 +1,272 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_sg_license_tree" model="ir.ui.view">
+        <field name="name">secure.guard.license.tree</field>
+        <field name="model">secure.guard.license</field>
+        <field name="arch" type="xml">
+            <tree create="false"
+                  decoration-success="state == 'active'"
+                  decoration-warning="state == 'suspended'"
+                  decoration-danger="state in ('expired', 'revoked')"
+                  decoration-muted="state == 'draft'">
+                <field name="name"/>
+                <field name="label"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+                <field name="license_type"/>
+                <field name="state" widget="badge"
+                       decoration-success="state == 'active'"
+                       decoration-warning="state == 'suspended'"
+                       decoration-danger="state in ('expired', 'revoked')"/>
+                <field name="starts_on"/>
+                <field name="expires_on"/>
+                <field name="days_remaining" string="Days left"/>
+                <field name="used_devices" string="Devices"/>
+                <field name="max_devices" string="of"/>
+                <field name="used_browser" string="Browsers"/>
+                <field name="max_browser" string="of"/>
+                <field name="used_agent" string="Agents"/>
+                <field name="max_agent" string="of"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_sg_license_form" model="ir.ui.view">
+        <field name="name">secure.guard.license.form</field>
+        <field name="model">secure.guard.license</field>
+        <field name="arch" type="xml">
+            <form create="false">
+                <header>
+                    <button name="action_activate" type="object" string="Start Term Now"
+                            class="btn-primary" invisible="state != 'draft'"
+                            confirm="Start the licence term today?"/>
+                    <button name="action_open_renew_wizard" type="object" string="Renew"
+                            class="btn-primary" invisible="state not in ('active', 'expired', 'suspended')"/>
+                    <button name="action_open_reason_wizard" type="object" string="Suspend"
+                            context="{'sg_reason_action': 'suspend'}"
+                            invisible="state != 'active'"/>
+                    <button name="action_resume" type="object" string="Resume"
+                            invisible="state != 'suspended'"/>
+                    <button name="action_open_reason_wizard" type="object" string="Revoke"
+                            context="{'sg_reason_action': 'revoke'}" class="btn-danger"
+                            invisible="state == 'revoked'"/>
+                    <button name="action_reissue_serial" type="object" string="Re-issue Serial"
+                            invisible="state == 'revoked'"
+                            confirm="The current serial stops working for NEW activations. Installed devices keep working. Continue?"/>
+                    <button name="action_verify_log_chain" type="object" string="Verify Log"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="draft,active,expired"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_open_devices" type="object" class="oe_stat_button"
+                                icon="fa-desktop">
+                            <div class="o_field_widget o_stat_info">
+                                <span class="o_stat_value"><field name="used_devices"/> / <field name="max_devices" readonly="1"/></span>
+                                <span class="o_stat_text">Devices</span>
+                            </div>
+                        </button>
+                        <button name="action_open_activations" type="object" class="oe_stat_button"
+                                icon="fa-plug">
+                            <field name="activation_count" widget="statinfo" string="Activations"/>
+                        </button>
+                        <button name="action_open_logs" type="object" class="oe_stat_button"
+                                icon="fa-history" string="Event Log"/>
+                    </div>
+                    <widget name="web_ribbon" title="Revoked" bg_color="text-bg-danger"
+                            invisible="state != 'revoked'"/>
+                    <widget name="web_ribbon" title="Suspended" bg_color="text-bg-warning"
+                            invisible="state != 'suspended'"/>
+                    <div class="oe_title">
+                        <h1><field name="name" placeholder="Serial is issued on generation"/></h1>
+                        <field name="label" placeholder="Description, e.g. Dhaka head office"/>
+                    </div>
+                    <group>
+                        <group string="Licence">
+                            <field name="company_id" groups="base.group_multi_company" readonly="1"/>
+                            <field name="plan_id" readonly="state != 'draft'"/>
+                            <field name="license_type" readonly="state not in ('draft', 'active')"/>
+                            <field name="public_id" groups="base.group_no_one"/>
+                            <field name="serial_generation" groups="base.group_no_one"/>
+                            <field name="serial_issued_on"/>
+                        </group>
+                        <group string="Term">
+                            <field name="duration_days" readonly="state != 'draft'"/>
+                            <field name="starts_on" readonly="1"/>
+                            <field name="expires_on" readonly="state not in ('draft', 'active')"/>
+                            <field name="days_remaining"/>
+                            <field name="offline_grace_days"/>
+                        </group>
+                    </group>
+                    <group string="Installation limits">
+                        <group>
+                            <field name="max_devices"/>
+                            <field name="max_browser"/>
+                            <field name="max_agent"/>
+                        </group>
+                        <group>
+                            <field name="used_devices"/>
+                            <field name="used_browser"/>
+                            <field name="used_agent"/>
+                        </group>
+                    </group>
+                    <group string="Suspension / revocation"
+                           invisible="not suspended_reason and not revoked_reason">
+                        <field name="suspended_reason" invisible="not suspended_reason"/>
+                        <field name="revoked_reason" invisible="not revoked_reason"/>
+                        <field name="revoked_on" invisible="not revoked_on"/>
+                    </group>
+                    <notebook>
+                        <page string="Devices" name="devices">
+                            <field name="device_ids">
+                                <tree>
+                                    <field name="name"/>
+                                    <field name="os"/>
+                                    <field name="active_products"/>
+                                    <field name="employee_id"/>
+                                    <field name="last_seen"/>
+                                    <field name="state" widget="badge"/>
+                                </tree>
+                            </field>
+                        </page>
+                        <page string="Activation History" name="activations">
+                            <field name="activation_ids">
+                                <tree decoration-muted="state != 'active'">
+                                    <field name="activated_at"/>
+                                    <field name="product"/>
+                                    <field name="device_id"/>
+                                    <field name="app_version"/>
+                                    <field name="public_ip"/>
+                                    <field name="deactivated_at"/>
+                                    <field name="end_reason"/>
+                                    <field name="state" widget="badge"/>
+                                </tree>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_sg_license_kanban" model="ir.ui.view">
+        <field name="name">secure.guard.license.kanban</field>
+        <field name="model">secure.guard.license</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="state" create="false" group_create="false"
+                    group_delete="false" group_edit="false">
+                <field name="state"/>
+                <field name="used_devices"/>
+                <field name="max_devices"/>
+                <templates>
+                    <t t-name="kanban-box">
+                        <div class="oe_kanban_global_click">
+                            <div class="o_kanban_record_top">
+                                <strong class="o_kanban_record_title"><field name="name"/></strong>
+                                <field name="license_type" widget="badge"/>
+                            </div>
+                            <div class="text-muted"><field name="label"/></div>
+                            <div class="mt-1">
+                                <i class="fa fa-desktop" title="Devices"/>
+                                <field name="used_devices"/> / <field name="max_devices"/>
+                                <span class="ms-3" invisible="not expires_on">
+                                    <i class="fa fa-calendar" title="Last valid day"/>
+                                    <field name="expires_on"/>
+                                </span>
+                            </div>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_sg_license_graph" model="ir.ui.view">
+        <field name="name">secure.guard.license.graph</field>
+        <field name="model">secure.guard.license</field>
+        <field name="arch" type="xml">
+            <graph string="Licences" type="bar">
+                <field name="state"/>
+                <field name="license_type"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="view_sg_license_pivot" model="ir.ui.view">
+        <field name="name">secure.guard.license.pivot</field>
+        <field name="model">secure.guard.license</field>
+        <field name="arch" type="xml">
+            <pivot string="Licences">
+                <field name="state" type="row"/>
+                <field name="license_type" type="col"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="view_sg_license_search" model="ir.ui.view">
+        <field name="name">secure.guard.license.search</field>
+        <field name="model">secure.guard.license</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="label"/>
+                <field name="serial_prefix"/>
+                <field name="serial_last4"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+                <filter name="f_active" string="Active" domain="[('state', '=', 'active')]"/>
+                <filter name="f_draft" string="Not started" domain="[('state', '=', 'draft')]"/>
+                <filter name="f_suspended" string="Suspended" domain="[('state', '=', 'suspended')]"/>
+                <filter name="f_expired" string="Expired" domain="[('state', '=', 'expired')]"/>
+                <filter name="f_revoked" string="Revoked" domain="[('state', '=', 'revoked')]"/>
+                <separator/>
+                <filter name="f_expiring" string="Expiring within 30 days"
+                        domain="[('state', '=', 'active'), ('expires_on', '&lt;=', (context_today() + datetime.timedelta(days=30)).strftime('%Y-%m-%d'))]"/>
+                <separator/>
+                <filter name="f_trial" string="Trial" domain="[('license_type', '=', 'trial')]"/>
+                <filter name="f_monthly" string="Monthly" domain="[('license_type', '=', 'monthly')]"/>
+                <filter name="f_annual" string="Annual" domain="[('license_type', '=', 'annual')]"/>
+                <filter name="f_enterprise" string="Enterprise" domain="[('license_type', '=', 'enterprise')]"/>
+                <group expand="0" string="Group By">
+                    <filter name="g_state" string="Status" context="{'group_by': 'state'}"/>
+                    <filter name="g_type" string="Type" context="{'group_by': 'license_type'}"/>
+                    <filter name="g_company" string="Company" context="{'group_by': 'company_id'}"
+                            groups="base.group_multi_company"/>
+                    <filter name="g_plan" string="Plan" context="{'group_by': 'plan_id'}"/>
+                    <filter name="g_expiry" string="Expiry month" context="{'group_by': 'expires_on:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_sg_license" model="ir.actions.act_window">
+        <field name="name">All Licenses</field>
+        <field name="res_model">secure.guard.license</field>
+        <field name="view_mode">kanban,tree,form,graph,pivot</field>
+        <field name="search_view_id" ref="view_sg_license_search"/>
+    </record>
+    <record id="action_sg_license_active" model="ir.actions.act_window">
+        <field name="name">Active Licenses</field>
+        <field name="res_model">secure.guard.license</field>
+        <field name="view_mode">tree,form,graph,pivot</field>
+        <field name="domain">[('state', '=', 'active')]</field>
+        <field name="search_view_id" ref="view_sg_license_search"/>
+    </record>
+    <record id="action_sg_license_expired" model="ir.actions.act_window">
+        <field name="name">Expired Licenses</field>
+        <field name="res_model">secure.guard.license</field>
+        <field name="view_mode">tree,form</field>
+        <field name="domain">[('state', '=', 'expired')]</field>
+        <field name="search_view_id" ref="view_sg_license_search"/>
+    </record>
+    <record id="action_sg_license_suspended" model="ir.actions.act_window">
+        <field name="name">Suspended Licenses</field>
+        <field name="res_model">secure.guard.license</field>
+        <field name="view_mode">tree,form</field>
+        <field name="domain">[('state', '=', 'suspended')]</field>
+        <field name="search_view_id" ref="view_sg_license_search"/>
+    </record>
+</odoo>

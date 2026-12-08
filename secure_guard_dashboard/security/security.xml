@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Convenience roles. Nothing here widens access beyond what the underlying roles of the
+         earlier phases already grant, and none of them implies Screenshot Reviewer. -->
+    <record id="group_dashboard_viewer" model="res.groups">
+        <field name="name">Dashboard Viewer (read-only)</field>
+        <field name="category_id" ref="secure_guard_license.module_category_secure_guard"/>
+        <field name="implied_ids" eval="[(4, ref('secure_guard_device.group_device_viewer')),
+                                         (4, ref('secure_guard_browser.group_browser_viewer'))]"/>
+        <field name="comment">Sees the dashboard cards, computers, licences, browser sessions and alerts of its own company. Employee activity needs Activity Viewer as well; screenshots need Screenshot Reviewer.</field>
+    </record>
+    <record id="group_dashboard_owner" model="res.groups">
+        <field name="name">Dashboard Owner (full management)</field>
+        <field name="category_id" ref="secure_guard_license.module_category_secure_guard"/>
+        <field name="implied_ids" eval="[(4, ref('group_dashboard_viewer')),
+                                         (4, ref('secure_guard_device.group_device_owner')),
+                                         (4, ref('secure_guard_browser.group_browser_manager')),
+                                         (4, ref('secure_guard_license.group_license_manager'))]"/>
+        <field name="users" eval="[(4, ref('base.user_root')), (4, ref('base.user_admin'))]"/>
+        <field name="comment">Approve, reject, suspend, revoke computers, manage licences and browser sessions, change monitoring permissions, read the dashboard audit log. Does NOT include the Screenshot Reviewer role.</field>
+    </record>
+
+    <record id="rule_dashboard_audit_company" model="ir.rule">
+        <field name="name">Dashboard audit: own companies only</field>
+        <field name="model_id" ref="model_secure_guard_dashboard_audit"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+</odoo>

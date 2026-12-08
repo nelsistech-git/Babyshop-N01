@@ -1,0 +1,8 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_sg_deployment_viewer,secure.guard.deployment viewer,model_secure_guard_deployment,secure_guard_device.group_device_viewer,1,0,0,0
+access_sg_deployment_owner,secure.guard.deployment owner,model_secure_guard_deployment,secure_guard_device.group_device_owner,1,1,1,0
+access_sg_vpn_gateway_viewer,secure.guard.vpn.gateway viewer,model_secure_guard_vpn_gateway,secure_guard_device.group_device_viewer,1,0,0,0
+access_sg_vpn_gateway_manager,secure.guard.vpn.gateway manager,model_secure_guard_vpn_gateway,secure_guard_device.group_device_manager,1,1,1,0
+access_sg_vpn_gateway_owner,secure.guard.vpn.gateway owner,model_secure_guard_vpn_gateway,secure_guard_device.group_device_owner,1,1,1,1
+access_sg_connection_viewer,secure.guard.connection viewer,model_secure_guard_connection,secure_guard_device.group_device_viewer,1,0,0,0
+access_sg_reassignment_viewer,secure.guard.reassignment viewer,model_secure_guard_reassignment,secure_guard_device.group_device_viewer,1,0,0,0

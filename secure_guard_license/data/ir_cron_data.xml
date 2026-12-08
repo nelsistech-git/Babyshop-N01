@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="cron_expire_licenses" model="ir.cron">
+        <field name="name">Secure Guard: expire overdue licences</field>
+        <field name="model_id" ref="model_secure_guard_license"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_expire_licenses()</field>
+        <field name="user_id" ref="base.user_root"/>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+        <field name="numbercall">-1</field>
+    </record>
+    <record id="cron_purge_throttle" model="ir.cron">
+        <field name="name">Secure Guard: purge rate-limit counters and one-time serial dialogs</field>
+        <field name="model_id" ref="model_secure_guard_license_throttle"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_purge()</field>
+        <field name="user_id" ref="base.user_root"/>
+        <field name="interval_number">1</field>
+        <field name="interval_type">hours</field>
+        <field name="numbercall">-1</field>
+    </record>
+</odoo>

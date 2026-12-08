@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_company_form_secure_guard_monitoring" model="ir.ui.view">
+        <field name="name">res.company.form.secure.guard.monitoring</field>
+        <field name="model">res.company</field>
+        <field name="inherit_id" ref="secure_guard_license.view_company_form_secure_guard"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[@name='secure_guard']" position="inside">
+                <group string="Employee monitoring">
+                    <group>
+                        <field name="sg_mon_require_ack"/>
+                        <field name="sg_mon_retention_days"/>
+                        <field name="sg_mon_sample_seconds"/>
+                        <field name="sg_mon_idle_threshold_seconds"/>
+                    </group>
+                    <group>
+                        <field name="sg_mon_domain_exclude" placeholder="mybank.net&#10;webmail.net"/>
+                    </group>
+                </group>
+            </xpath>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_sg_vpn_gateway_tree" model="ir.ui.view">
+        <field name="name">secure.guard.vpn.gateway.tree</field>
+        <field name="model">secure.guard.vpn.gateway</field>
+        <field name="arch" type="xml">
+            <tree decoration-muted="state == 'disabled'">
+                <field name="name"/>
+                <field name="kind"/>
+                <field name="endpoint_host"/>
+                <field name="state" widget="badge"/>
+                <field name="recent_match"/>
+                <field name="recent_mismatch" decoration-danger="recent_mismatch &gt; 0"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+            </tree>
+        </field>
+    </record>
+    <record id="view_sg_vpn_gateway_form" model="ir.ui.view">
+        <field name="name">secure.guard.vpn.gateway.form</field>
+        <field name="model">secure.guard.vpn.gateway</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_activate" type="object" string="Activate" class="btn-primary"
+                            invisible="state == 'active'" groups="secure_guard_device.group_device_manager"/>
+                    <button name="action_disable" type="object" string="Disable"
+                            invisible="state != 'active'" groups="secure_guard_device.group_device_manager"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <field name="company_id" invisible="1"/>
+                    <div class="oe_title"><h1><field name="name" placeholder="e.g. Dhaka WireGuard"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="kind"/>
+                            <field name="endpoint_host" placeholder="vpn.companydomain.com"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                        <group>
+                            <field name="recent_match"/>
+                            <field name="recent_mismatch"/>
+                        </group>
+                    </group>
+                    <group string="Static egress addresses (public)">
+                        <field name="egress_ranges" nolabel="1" colspan="2"
+                               placeholder="203.0.113.10&#10;198.51.100.0/28"/>
+                        <div class="text-muted" colspan="2">
+                            This describes the company's own approved gateway so the server can
+                            check that traffic leaves through it. No keys or passwords are stored
+                            here, and this product never changes or hides an IP address.
+                        </div>
+                    </group>
+                    <group string="Offices"><field name="office_ids" widget="many2many_tags" nolabel="1" colspan="2"/></group>
+                    <field name="note" placeholder="Notes"/>
+                </sheet>
+                <div class="oe_chatter"><field name="message_ids"/></div>
+            </form>
+        </field>
+    </record>
+    <record id="action_sg_vpn_gateway" model="ir.actions.act_window">
+        <field name="name">VPN Gateways</field>
+        <field name="res_model">secure.guard.vpn.gateway</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+</odoo>

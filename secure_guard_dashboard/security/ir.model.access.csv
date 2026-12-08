@@ -1,0 +1,2 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_sg_dash_audit_owner,secure.guard.dashboard.audit owner,model_secure_guard_dashboard_audit,group_dashboard_owner,1,0,0,0

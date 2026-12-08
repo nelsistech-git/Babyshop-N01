@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Own category: this module does not depend on the licence module. The device module's
+         groups imply these two. -->
+    <record id="module_category_secure_guard_network" model="ir.module.category">
+        <field name="name">Secure Guard Offices</field>
+        <field name="sequence">61</field>
+    </record>
+    <record id="group_office_viewer" model="res.groups">
+        <field name="name">Office Viewer (read-only)</field>
+        <field name="category_id" ref="module_category_secure_guard_network"/>
+    </record>
+    <record id="group_office_manager" model="res.groups">
+        <field name="name">Office Manager</field>
+        <field name="category_id" ref="module_category_secure_guard_network"/>
+        <field name="implied_ids" eval="[(4, ref('group_office_viewer'))]"/>
+        <field name="users" eval="[(4, ref('base.user_root')), (4, ref('base.user_admin'))]"/>
+    </record>
+    <record id="rule_office_company" model="ir.rule">
+        <field name="name">Office: own companies only</field>
+        <field name="model_id" ref="model_secure_guard_office"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+</odoo>

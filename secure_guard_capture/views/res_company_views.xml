@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_company_form_secure_guard_capture" model="ir.ui.view">
+        <field name="name">res.company.form.secure.guard.capture</field>
+        <field name="model">res.company</field>
+        <field name="inherit_id" ref="secure_guard_license.view_company_form_secure_guard"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[@name='secure_guard']" position="inside">
+                <group string="Screen capture (needs the employee notice)">
+                    <group>
+                        <field name="sg_cap_shot_enabled"/>
+                        <field name="sg_cap_shot_default_interval" invisible="not sg_cap_shot_enabled"/>
+                        <field name="sg_cap_shot_min_interval" invisible="not sg_cap_shot_enabled"/>
+                        <field name="sg_cap_shot_dimension" invisible="not sg_cap_shot_enabled"/>
+                        <field name="sg_cap_shot_quality" invisible="not sg_cap_shot_enabled"/>
+                        <field name="sg_cap_shot_daily_cap" invisible="not sg_cap_shot_enabled"/>
+                        <field name="sg_cap_shot_retention_days" invisible="not sg_cap_shot_enabled"/>
+                    </group>
+                    <group>
+                        <field name="sg_cap_shot_skip_processes" invisible="not sg_cap_shot_enabled"
+                               placeholder="keepass.exe&#10;1password.exe"/>
+                    </group>
+                </group>
+                <group string="Camera sessions (always employee-consented and visible)">
+                    <group>
+                        <field name="sg_cap_camera_enabled"/>
+                        <field name="sg_cap_camera_max_seconds" invisible="not sg_cap_camera_enabled"/>
+                    </group>
+                </group>
+            </xpath>
+        </field>
+    </record>
+</odoo>

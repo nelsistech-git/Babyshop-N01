@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="cron_sg_connection_housekeeping" model="ir.cron">
+        <field name="name">Secure Guard: close stale connections, apply retention</field>
+        <field name="model_id" ref="model_secure_guard_connection"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_housekeeping()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">hours</field>
+        <field name="numbercall">-1</field>
+    </record>
+    <record id="cron_sg_deployment_diagnostics" model="ir.cron">
+        <field name="name">Secure Guard: server diagnostics</field>
+        <field name="model_id" ref="model_secure_guard_deployment"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_diagnostics()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+        <field name="numbercall">-1</field>
+    </record>
+</odoo>

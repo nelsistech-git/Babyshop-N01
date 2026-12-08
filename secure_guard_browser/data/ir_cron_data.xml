@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="cron_sgb_expire_sessions" model="ir.cron">
+        <field name="name">Secure Guard: expire browser sessions, purge old ones</field>
+        <field name="model_id" ref="model_secure_guard_browser_session"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_expire_sessions()</field>
+        <field name="user_id" ref="base.user_root"/>
+        <field name="interval_number">5</field>
+        <field name="interval_type">minutes</field>
+        <field name="numbercall">-1</field>
+    </record>
+    <record id="cron_sgb_purge_tickets" model="ir.cron">
+        <field name="name">Secure Guard: purge sign-in tickets and one-time credential dialogs</field>
+        <field name="model_id" ref="model_secure_guard_browser_ticket"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_purge(); env['secure.guard.browser.credential.wizard']._cron_purge()</field>
+        <field name="user_id" ref="base.user_root"/>
+        <field name="interval_number">10</field>
+        <field name="interval_type">minutes</field>
+        <field name="numbercall">-1</field>
+    </record>
+    <record id="cron_sgb_retention" model="ir.cron">
+        <field name="name">Secure Guard: login history and alert retention</field>
+        <field name="model_id" ref="model_secure_guard_browser_login_log"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_purge(); env['secure.guard.browser.alert']._cron_purge()</field>
+        <field name="user_id" ref="base.user_root"/>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+        <field name="numbercall">-1</field>
+    </record>
+</odoo>

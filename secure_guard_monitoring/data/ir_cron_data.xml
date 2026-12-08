@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="cron_sg_mon_purge_app" model="ir.cron">
+        <field name="name">Secure Guard: delete old application usage</field>
+        <field name="model_id" ref="model_secure_guard_monitor_app_usage"/>
+        <field name="state">code</field><field name="code">model._cron_purge()</field>
+        <field name="user_id" ref="base.user_root"/>
+        <field name="interval_number">1</field><field name="interval_type">days</field>
+        <field name="numbercall">-1</field>
+    </record>
+    <record id="cron_sg_mon_purge_domain" model="ir.cron">
+        <field name="name">Secure Guard: delete old website domain records</field>
+        <field name="model_id" ref="model_secure_guard_monitor_domain_visit"/>
+        <field name="state">code</field><field name="code">model._cron_purge()</field>
+        <field name="user_id" ref="base.user_root"/>
+        <field name="interval_number">1</field><field name="interval_type">days</field>
+        <field name="numbercall">-1</field>
+    </record>
+    <record id="cron_sg_mon_purge_activity" model="ir.cron">
+        <field name="name">Secure Guard: delete old active/idle records</field>
+        <field name="model_id" ref="model_secure_guard_monitor_activity"/>
+        <field name="state">code</field><field name="code">model._cron_purge()</field>
+        <field name="user_id" ref="base.user_root"/>
+        <field name="interval_number">1</field><field name="interval_type">days</field>
+        <field name="numbercall">-1</field>
+    </record>
+    <record id="cron_sg_mon_purge_event" model="ir.cron">
+        <field name="name">Secure Guard: delete old computer events</field>
+        <field name="model_id" ref="model_secure_guard_monitor_event"/>
+        <field name="state">code</field><field name="code">model._cron_purge()</field>
+        <field name="user_id" ref="base.user_root"/>
+        <field name="interval_number">1</field><field name="interval_type">days</field>
+        <field name="numbercall">-1</field>
+    </record>
+</odoo>

@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ================= Generate licence ================= -->
+    <record id="view_sg_generate_wizard_form" model="ir.ui.view">
+        <field name="name">secure.guard.license.generate.wizard.form</field>
+        <field name="model">secure.guard.license.generate.wizard</field>
+        <field name="arch" type="xml">
+            <form>
+                <field name="state" invisible="1"/>
+                <group invisible="state == 'done'">
+                    <group string="Who and what">
+                        <field name="company_id" options="{'no_create': True}"/>
+                        <field name="plan_id" options="{'no_create': True}" required="state == 'form'"/>
+                        <field name="label" placeholder="e.g. Dhaka head office"/>
+                        <field name="quantity"/>
+                        <field name="activate_now"/>
+                    </group>
+                    <group string="Terms (from the plan, adjustable)">
+                        <field name="license_type"/>
+                        <field name="duration_days"/>
+                        <field name="offline_grace_days"/>
+                        <field name="max_devices"/>
+                        <field name="max_browser"/>
+                        <field name="max_agent"/>
+                    </group>
+                </group>
+                <div invisible="state != 'done'">
+                    <div class="alert alert-warning" role="alert">
+                        <strong>Copy the serial now.</strong>
+                        It is stored only as a one-way hash and can never be shown again.
+                        Closing this window erases it. If it is lost, re-issue a new serial from the licence.
+                    </div>
+                    <group invisible="not connection_keys_text">
+                        <div class="alert alert-info" role="alert" colspan="2">
+                            <strong>Secure PC activation key.</strong> Give this key to the person
+                            installing Secure PC. It already contains the server, so they type
+                            only this key, once. Never send it over an open channel.
+                        </div>
+                        <field name="connection_keys_text" nolabel="1" colspan="2" readonly="1"
+                               style="font-family: monospace; white-space: pre-wrap; word-break: break-all;"/>
+                    </group>
+                    <field name="serials_text" nolabel="1" readonly="1"
+                           style="font-family: monospace; font-size: 1.2em; white-space: pre;"/>
+                    <field name="license_ids" widget="many2many_tags" readonly="1"/>
+                </div>
+                <footer>
+                    <button name="action_generate" type="object" string="Generate"
+                            class="btn-primary" invisible="state == 'done'"/>
+                    <button name="action_close" type="object" string="I have copied it, close"
+                            class="btn-primary" invisible="state != 'done'"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"
+                            invisible="state == 'done'"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_sg_generate_wizard" model="ir.actions.act_window">
+        <field name="name">Generate License</field>
+        <field name="res_model">secure.guard.license.generate.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <!-- ================= Renew ================= -->
+    <record id="view_sg_renew_wizard_form" model="ir.ui.view">
+        <field name="name">secure.guard.license.renew.wizard.form</field>
+        <field name="model">secure.guard.license.renew.wizard</field>
+        <field name="arch" type="xml">
+            <form>
+                <group>
+                    <field name="license_id"/>
+                    <field name="current_expiry"/>
+                    <field name="extension_days"/>
+                    <field name="new_expiry"/>
+                </group>
+                <div class="text-muted">
+                    The extension is counted from the later of the current last valid day and today.
+                    An expired licence becomes active again.
+                </div>
+                <footer>
+                    <button name="action_renew" type="object" string="Renew" class="btn-primary"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <!-- ================= Suspend / revoke ================= -->
+    <record id="view_sg_reason_wizard_form" model="ir.ui.view">
+        <field name="name">secure.guard.license.reason.wizard.form</field>
+        <field name="model">secure.guard.license.reason.wizard</field>
+        <field name="arch" type="xml">
+            <form>
+                <field name="action" invisible="1"/>
+                <div class="alert alert-danger" role="alert" invisible="action != 'revoke'">
+                    Revocation is permanent. Every installation stops working the next time it
+                    contacts the server.
+                </div>
+                <div class="alert alert-warning" role="alert" invisible="action != 'suspend'">
+                    A suspended licence can be resumed. Installations stop working the next time
+                    they contact the server.
+                </div>
+                <group>
+                    <field name="license_id"/>
+                    <field name="reason" placeholder="Why? This is written to the licence log."/>
+                </group>
+                <footer>
+                    <button name="action_confirm" type="object" string="Confirm"
+                            class="btn-danger" invisible="action != 'revoke'"/>
+                    <button name="action_confirm" type="object" string="Confirm"
+                            class="btn-primary" invisible="action != 'suspend'"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

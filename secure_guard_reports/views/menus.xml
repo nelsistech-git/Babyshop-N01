@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Visible to company-wide activity viewers and to the two scoped roles. The records each
+         person gets are decided by the record rules, not by the menu. -->
+    <menuitem id="menu_sg_reports_root" name="Guard Reports" sequence="62"
+              web_icon="secure_guard_license,static/description/icon.png"
+              groups="secure_guard_monitoring.group_monitor_viewer,group_report_team,group_report_self"/>
+
+    <menuitem id="menu_sg_rep_activity" name="Activity" parent="menu_sg_reports_root" sequence="10"
+              groups="secure_guard_monitoring.group_monitor_viewer,group_report_team,group_report_self"/>
+    <menuitem id="menu_sg_rep_app" name="Application Usage" parent="menu_sg_rep_activity" sequence="1"
+              action="secure_guard_monitoring.action_sg_mon_app"
+              groups="secure_guard_monitoring.group_monitor_viewer,group_report_team,group_report_self"/>
+    <menuitem id="menu_sg_rep_domain" name="Website Domains" parent="menu_sg_rep_activity" sequence="2"
+              action="secure_guard_monitoring.action_sg_mon_domain"
+              groups="secure_guard_monitoring.group_monitor_viewer,group_report_team,group_report_self"/>
+    <menuitem id="menu_sg_rep_idle" name="Active / Idle Time" parent="menu_sg_rep_activity" sequence="3"
+              action="secure_guard_monitoring.action_sg_mon_activity"
+              groups="secure_guard_monitoring.group_monitor_viewer,group_report_team,group_report_self"/>
+    <menuitem id="menu_sg_rep_events" name="Sessions, USB, Network and Alerts" parent="menu_sg_rep_activity"
+              sequence="4" action="secure_guard_monitoring.action_sg_mon_event"
+              groups="secure_guard_monitoring.group_monitor_viewer,group_report_team,group_report_self"/>
+
+    <menuitem id="menu_sg_rep_inventory_root" name="Computers" parent="menu_sg_reports_root" sequence="20"
+              groups="secure_guard_device.group_device_viewer,group_report_team,group_report_self"/>
+    <menuitem id="menu_sg_rep_inventory" name="Computer Inventory" parent="menu_sg_rep_inventory_root"
+              sequence="1" action="action_sg_rep_device"
+              groups="secure_guard_device.group_device_viewer,group_report_team,group_report_self"/>
+
+    <menuitem id="menu_sg_rep_browser_root" name="Browser" parent="menu_sg_reports_root" sequence="30"
+              groups="secure_guard_browser.group_browser_viewer"/>
+    <menuitem id="menu_sg_rep_sessions" name="Session Analysis" parent="menu_sg_rep_browser_root"
+              sequence="1" action="action_sg_rep_session"
+              groups="secure_guard_browser.group_browser_viewer"/>
+</odoo>

@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_sg_agent_release_tree" model="ir.ui.view">
+        <field name="name">secure.guard.agent.release.tree</field>
+        <field name="model">secure.guard.agent.release</field>
+        <field name="arch" type="xml">
+            <tree decoration-muted="state == 'withdrawn'" decoration-success="state == 'published'">
+                <field name="name"/>
+                <field name="platform"/>
+                <field name="channel"/>
+                <field name="version"/>
+                <field name="mandatory"/>
+                <field name="size"/>
+                <field name="state" widget="badge"/>
+                <field name="published_on"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_sg_agent_release_form" model="ir.ui.view">
+        <field name="name">secure.guard.agent.release.form</field>
+        <field name="model">secure.guard.agent.release</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_publish" type="object" string="Publish" class="btn-primary"
+                            invisible="state != 'draft'"
+                            confirm="Computers will be offered this version and install it automatically. Publish?"/>
+                    <button name="action_withdraw" type="object" string="Withdraw"
+                            invisible="state != 'published'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,published"/>
+                </header>
+                <sheet>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <group>
+                        <group string="Release">
+                            <field name="company_id" groups="base.group_multi_company"
+                                   readonly="state != 'draft'"/>
+                            <field name="platform" readonly="state != 'draft'"/>
+                            <field name="channel" readonly="state != 'draft'"/>
+                            <field name="version" readonly="state != 'draft'"/>
+                            <field name="min_version"/>
+                            <field name="mandatory"/>
+                        </group>
+                        <group string="Package">
+                            <field name="package" filename="package_name" readonly="state != 'draft'"/>
+                            <field name="package_name" invisible="1"/>
+                            <field name="sha256"/>
+                            <field name="size"/>
+                        </group>
+                    </group>
+                    <div class="alert alert-info" role="alert">
+                        The package must be signed with your code-signing certificate
+                        (Authenticode for Windows, Developer ID for macOS). Agents refuse a package
+                        whose signature does not match the publisher they were installed with,
+                        even when this release is published.
+                    </div>
+                    <field name="notes" placeholder="Release notes"/>
+                </sheet>
+                <div class="oe_chatter"><field name="message_ids"/></div>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_sg_agent_release" model="ir.actions.act_window">
+        <field name="name">Agent Releases</field>
+        <field name="res_model">secure.guard.agent.release</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+</odoo>

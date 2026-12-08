@@ -1,0 +1,3 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_sg_office_viewer,secure.guard.office viewer,model_secure_guard_office,group_office_viewer,1,0,0,0
+access_sg_office_manager,secure.guard.office manager,model_secure_guard_office,group_office_manager,1,1,1,1

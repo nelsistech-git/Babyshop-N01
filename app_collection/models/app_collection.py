@@ -1,3 +1,5 @@
+# Copyright (c) 2026 Nelsis Tech. All rights reserved.
+# Developed by Nur Uddin Ahammed, Nelsis Tech (https://nelsistech.com).
 from odoo import models, fields, api
 from odoo.exceptions import AccessError
 

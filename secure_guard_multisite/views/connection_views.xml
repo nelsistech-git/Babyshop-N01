@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_sg_connection_tree" model="ir.ui.view">
+        <field name="name">secure.guard.connection.tree</field>
+        <field name="model">secure.guard.connection</field>
+        <field name="arch" type="xml">
+            <tree create="false" edit="false" delete="false"
+                  decoration-danger="egress == 'mismatch'" decoration-muted="state == 'ended'">
+                <field name="state" column_invisible="1"/>
+                <field name="device_name"/>
+                <field name="product"/>
+                <field name="employee_id"/>
+                <field name="office_id"/>
+                <field name="public_ip"/>
+                <field name="local_ips" optional="show"/>
+                <field name="ip_change" optional="show"/>
+                <field name="egress" optional="show"/>
+                <field name="started_at"/>
+                <field name="last_seen_at"/>
+                <field name="presence" widget="badge"/>
+            </tree>
+        </field>
+    </record>
+    <record id="view_sg_connection_form" model="ir.ui.view">
+        <field name="name">secure.guard.connection.form</field>
+        <field name="model">secure.guard.connection</field>
+        <field name="arch" type="xml">
+            <form create="false" edit="false" delete="false">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="device_name"/><field name="product"/><field name="device_id"/>
+                            <field name="employee_id"/><field name="office_id"/><field name="vpn_gateway_id"/>
+                        </group>
+                        <group>
+                            <field name="public_ip"/><field name="local_ips"/><field name="ip_change"/>
+                            <field name="egress"/><field name="started_at"/><field name="last_seen_at"/>
+                            <field name="ended_at"/><field name="presence"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="view_sg_connection_search" model="ir.ui.view">
+        <field name="name">secure.guard.connection.search</field>
+        <field name="model">secure.guard.connection</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="device_name"/><field name="public_ip"/><field name="employee_id"/>
+                <field name="office_id"/>
+                <filter name="current" string="Current" domain="[('state', '=', 'open')]"/>
+                <filter name="changed" string="Address changed" domain="[('ip_change', '=', 'changed')]"/>
+                <filter name="mismatch" string="Not through gateway" domain="[('egress', '=', 'mismatch')]"/>
+                <filter name="browser" string="Browser" domain="[('product', '=', 'browser')]"/>
+                <filter name="agent" string="Agent" domain="[('product', '=', 'agent')]"/>
+                <group expand="0" string="Group by">
+                    <filter name="g_office" string="Office" context="{'group_by': 'office_id'}"/>
+                    <filter name="g_device" string="Computer" context="{'group_by': 'device_name'}"/>
+                    <filter name="g_ip" string="Public IP" context="{'group_by': 'public_ip'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="action_sg_connection" model="ir.actions.act_window">
+        <field name="name">Connection History</field>
+        <field name="res_model">secure.guard.connection</field>
+        <field name="view_mode">tree,form</field>
+        <field name="context">{'search_default_current': 1}</field>
+    </record>
+
+    <record id="view_sg_reassignment_tree" model="ir.ui.view">
+        <field name="name">secure.guard.reassignment.tree</field>
+        <field name="model">secure.guard.reassignment</field>
+        <field name="arch" type="xml">
+            <tree create="false" edit="false" delete="false">
+                <field name="at"/><field name="kind"/><field name="summary"/><field name="reason"/><field name="user_id"/>
+            </tree>
+        </field>
+    </record>
+    <record id="action_sg_reassignment" model="ir.actions.act_window">
+        <field name="name">Reassignment History</field>
+        <field name="res_model">secure.guard.reassignment</field>
+        <field name="view_mode">tree</field>
+    </record>
+</odoo>

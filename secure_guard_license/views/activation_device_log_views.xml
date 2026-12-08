@@ -1,0 +1,316 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ================= Activations ================= -->
+    <record id="view_sg_activation_tree" model="ir.ui.view">
+        <field name="name">secure.guard.license.activation.tree</field>
+        <field name="model">secure.guard.license.activation</field>
+        <field name="arch" type="xml">
+            <tree create="false" edit="false" decoration-muted="state != 'active'"
+                  decoration-danger="state == 'revoked'">
+                <field name="activated_at"/>
+                <field name="license_id"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+                <field name="product"/>
+                <field name="device_id"/>
+                <field name="app_version"/>
+                <field name="public_ip"/>
+                <field name="last_validated_at"/>
+                <field name="deactivated_at"/>
+                <field name="end_reason"/>
+                <field name="state" widget="badge"
+                       decoration-success="state == 'active'" decoration-danger="state == 'revoked'"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_sg_activation_form" model="ir.ui.view">
+        <field name="name">secure.guard.license.activation.form</field>
+        <field name="model">secure.guard.license.activation</field>
+        <field name="arch" type="xml">
+            <form create="false" edit="false">
+                <header>
+                    <button name="action_deactivate" type="object" string="Free This Seat"
+                            invisible="state != 'active'"
+                            confirm="The installation will stop working and the seat becomes available."/>
+                    <button name="action_revoke" type="object" string="Revoke" class="btn-danger"
+                            invisible="state != 'active'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="active,deactivated"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="license_id"/>
+                            <field name="device_id"/>
+                            <field name="product"/>
+                            <field name="app_version"/>
+                        </group>
+                        <group>
+                            <field name="activated_at"/>
+                            <field name="last_validated_at"/>
+                            <field name="public_ip"/>
+                            <field name="deactivated_at"/>
+                            <field name="end_reason"/>
+                            <field name="install_id" groups="base.group_no_one"/>
+                            <field name="lease_version" groups="base.group_no_one"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_sg_activation_search" model="ir.ui.view">
+        <field name="name">secure.guard.license.activation.search</field>
+        <field name="model">secure.guard.license.activation</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="license_id"/>
+                <field name="device_id"/>
+                <field name="public_ip"/>
+                <filter name="f_active" string="Active" domain="[('state', '=', 'active')]"/>
+                <filter name="f_closed" string="Deactivated" domain="[('state', '=', 'deactivated')]"/>
+                <filter name="f_revoked" string="Revoked" domain="[('state', '=', 'revoked')]"/>
+                <separator/>
+                <filter name="f_browser" string="Browser" domain="[('product', '=', 'browser')]"/>
+                <filter name="f_agent" string="Agent" domain="[('product', '=', 'agent')]"/>
+                <group expand="0" string="Group By">
+                    <filter name="g_license" string="Licence" context="{'group_by': 'license_id'}"/>
+                    <filter name="g_product" string="Product" context="{'group_by': 'product'}"/>
+                    <filter name="g_state" string="Status" context="{'group_by': 'state'}"/>
+                    <filter name="g_day" string="Activation day" context="{'group_by': 'activated_at:day'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_sg_activation" model="ir.actions.act_window">
+        <field name="name">Activation History</field>
+        <field name="res_model">secure.guard.license.activation</field>
+        <field name="view_mode">tree,form</field>
+        <field name="search_view_id" ref="view_sg_activation_search"/>
+    </record>
+
+    <!-- ================= Devices ================= -->
+    <record id="view_sg_device_tree" model="ir.ui.view">
+        <field name="name">secure.guard.license.device.tree</field>
+        <field name="model">secure.guard.license.device</field>
+        <field name="arch" type="xml">
+            <tree create="false" decoration-muted="state != 'active'">
+                <field name="name"/>
+                <field name="license_id"/>
+                <field name="os"/>
+                <field name="active_products"/>
+                <field name="employee_id"/>
+                <field name="location_note"/>
+                <field name="last_seen"/>
+                <field name="last_public_ip"/>
+                <field name="state" widget="badge" decoration-success="state == 'active'"
+                       decoration-danger="state == 'revoked'"/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- Inline-editable list used by the "Device Assignment" menu -->
+    <record id="view_sg_device_tree_assign" model="ir.ui.view">
+        <field name="name">secure.guard.license.device.tree.assign</field>
+        <field name="model">secure.guard.license.device</field>
+        <field name="arch" type="xml">
+            <tree create="false" editable="bottom" decoration-muted="state != 'active'">
+                <field name="name" readonly="1"/>
+                <field name="license_id" readonly="1"/>
+                <field name="active_products" readonly="1"/>
+                <field name="employee_id" options="{'no_create': True, 'no_open': True}"/>
+                <field name="location_note"/>
+                <field name="assigned_on" readonly="1"/>
+                <field name="last_seen" readonly="1"/>
+                <field name="state" widget="badge" readonly="1"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_sg_device_form" model="ir.ui.view">
+        <field name="name">secure.guard.license.device.form</field>
+        <field name="model">secure.guard.license.device</field>
+        <field name="arch" type="xml">
+            <form create="false">
+                <header>
+                    <field name="state" widget="statusbar" statusbar_visible="active,inactive"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group string="Device">
+                            <field name="name"/>
+                            <field name="license_id"/>
+                            <field name="os"/>
+                            <field name="os_version"/>
+                            <field name="fingerprint_short"/>
+                            <field name="active_products"/>
+                        </group>
+                        <group string="Assignment">
+                            <field name="employee_id" options="{'no_create': True}"/>
+                            <field name="location_note"/>
+                            <field name="assigned_on"/>
+                            <field name="assigned_by"/>
+                        </group>
+                    </group>
+                    <group string="Network">
+                        <group>
+                            <field name="first_seen"/>
+                            <field name="last_seen"/>
+                        </group>
+                        <group>
+                            <field name="last_public_ip"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Activations">
+                            <field name="activation_ids">
+                                <tree decoration-muted="state != 'active'">
+                                    <field name="activated_at"/>
+                                    <field name="product"/>
+                                    <field name="app_version"/>
+                                    <field name="deactivated_at"/>
+                                    <field name="end_reason"/>
+                                    <field name="state" widget="badge"/>
+                                </tree>
+                            </field>
+                        </page>
+                        <page string="Notes">
+                            <field name="note"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_sg_device_search" model="ir.ui.view">
+        <field name="name">secure.guard.license.device.search</field>
+        <field name="model">secure.guard.license.device</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="license_id"/>
+                <field name="employee_id"/>
+                <field name="last_public_ip"/>
+                <filter name="f_active" string="Active" domain="[('state', '=', 'active')]"/>
+                <filter name="f_unassigned" string="Unassigned" domain="[('employee_id', '=', False)]"/>
+                <filter name="f_assigned" string="Assigned" domain="[('employee_id', '!=', False)]"/>
+                <group expand="0" string="Group By">
+                    <filter name="g_license" string="Licence" context="{'group_by': 'license_id'}"/>
+                    <filter name="g_employee" string="Employee" context="{'group_by': 'employee_id'}"/>
+                    <filter name="g_state" string="Status" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_sg_device" model="ir.actions.act_window">
+        <field name="name">Licensed Devices</field>
+        <field name="res_model">secure.guard.license.device</field>
+        <field name="view_mode">tree,form</field>
+        <field name="search_view_id" ref="view_sg_device_search"/>
+    </record>
+
+    <record id="action_sg_device_assign" model="ir.actions.act_window">
+        <field name="name">Device Assignment</field>
+        <field name="res_model">secure.guard.license.device</field>
+        <field name="view_mode">tree,form</field>
+        <field name="search_view_id" ref="view_sg_device_search"/>
+        <field name="context">{'search_default_f_active': 1, 'search_default_f_unassigned': 1}</field>
+    </record>
+    <record id="action_sg_device_assign_tree" model="ir.actions.act_window.view">
+        <field name="sequence" eval="1"/>
+        <field name="view_mode">tree</field>
+        <field name="view_id" ref="view_sg_device_tree_assign"/>
+        <field name="act_window_id" ref="action_sg_device_assign"/>
+    </record>
+    <record id="action_sg_device_assign_form" model="ir.actions.act_window.view">
+        <field name="sequence" eval="2"/>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_sg_device_form"/>
+        <field name="act_window_id" ref="action_sg_device_assign"/>
+    </record>
+
+    <!-- ================= Event log ================= -->
+    <record id="view_sg_log_tree" model="ir.ui.view">
+        <field name="name">secure.guard.license.log.tree</field>
+        <field name="model">secure.guard.license.log</field>
+        <field name="arch" type="xml">
+            <tree create="false" edit="false" delete="false"
+                  decoration-danger="event in ('activation_denied', 'fingerprint_mismatch', 'limit_reached', 'revoked')">
+                <field name="at"/>
+                <field name="license_id"/>
+                <field name="event"/>
+                <field name="actor_type"/>
+                <field name="actor_user_id"/>
+                <field name="device_id"/>
+                <field name="ip"/>
+                <field name="note"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_sg_log_form" model="ir.ui.view">
+        <field name="name">secure.guard.license.log.form</field>
+        <field name="model">secure.guard.license.log</field>
+        <field name="arch" type="xml">
+            <form create="false" edit="false" delete="false">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="at"/>
+                            <field name="license_id"/>
+                            <field name="event"/>
+                            <field name="actor_type"/>
+                            <field name="actor_user_id"/>
+                        </group>
+                        <group>
+                            <field name="activation_id"/>
+                            <field name="device_id"/>
+                            <field name="ip"/>
+                        </group>
+                    </group>
+                    <field name="note"/>
+                    <group string="Technical" groups="base.group_no_one">
+                        <field name="details"/>
+                        <field name="prev_hash"/>
+                        <field name="row_hash"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_sg_log_search" model="ir.ui.view">
+        <field name="name">secure.guard.license.log.search</field>
+        <field name="model">secure.guard.license.log</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="license_id"/>
+                <field name="note"/>
+                <field name="ip"/>
+                <filter name="f_denied" string="Denied / suspicious"
+                        domain="[('event', 'in', ('activation_denied', 'limit_reached', 'fingerprint_mismatch'))]"/>
+                <filter name="f_admin" string="Administrative"
+                        domain="[('event', 'in', ('generated', 'reissued', 'activated', 'renewed', 'suspended', 'resumed', 'revoked', 'device_assigned'))]"/>
+                <group expand="0" string="Group By">
+                    <filter name="g_event" string="Event" context="{'group_by': 'event'}"/>
+                    <filter name="g_license" string="Licence" context="{'group_by': 'license_id'}"/>
+                    <filter name="g_day" string="Day" context="{'group_by': 'at:day'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_sg_log" model="ir.actions.act_window">
+        <field name="name">Licence Event Log</field>
+        <field name="res_model">secure.guard.license.log</field>
+        <field name="view_mode">tree,form</field>
+        <field name="search_view_id" ref="view_sg_log_search"/>
+    </record>
+</odoo>

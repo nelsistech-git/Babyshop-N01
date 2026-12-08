@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_company_form_secure_guard" model="ir.ui.view">
+        <field name="name">res.company.form.secure.guard</field>
+        <field name="model">res.company</field>
+        <field name="inherit_id" ref="base.view_company_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page string="Secure Guard" name="secure_guard">
+                    <group>
+                        <group string="Tenant">
+                            <field name="sg_tenant_slug" placeholder="e.g. acme-corp"/>
+                            <div class="text-muted" colspan="2">
+                                Typed into the browser/agent configuration as the tenant. Cannot be
+                                changed once licences exist.
+                            </div>
+                        </group>
+                        <group string="Licence signing key">
+                            <field name="sg_signing_key_id"/>
+                            <field name="sg_signing_public_key" widget="text"/>
+                            <button name="action_sg_generate_signing_key" type="object"
+                                    string="Generate signing key" class="btn-secondary"
+                                    invisible="sg_signing_key_id"/>
+                            <div class="text-muted" colspan="2">
+                                The private half is encrypted with the server secret and never shown.
+                                It is created automatically at the first activation if you do not
+                                create it here. It is never rotated automatically: installed
+                                software pins the public key.
+                            </div>
+                        </group>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

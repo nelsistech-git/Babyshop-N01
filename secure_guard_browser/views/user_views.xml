@@ -1,0 +1,214 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_sgb_user_tree" model="ir.ui.view">
+        <field name="name">secure.guard.browser.user.tree</field>
+        <field name="model">secure.guard.browser.user</field>
+        <field name="arch" type="xml">
+            <tree decoration-success="state == 'active'" decoration-warning="state == 'suspended'"
+                  decoration-danger="is_locked" decoration-muted="state in ('draft', 'disabled')">
+                <field name="login"/>
+                <field name="name"/>
+                <field name="employee_id"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+                <field name="state" widget="badge" decoration-success="state == 'active'"
+                       decoration-warning="state == 'suspended'" decoration-danger="state == 'disabled'"/>
+                <field name="is_locked" column_invisible="1"/>
+                <field name="mfa_enabled" widget="boolean"/>
+                <field name="device_count" string="Devices"/>
+                <field name="session_count" string="Sessions"/>
+                <field name="last_login_at"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_sgb_user_form" model="ir.ui.view">
+        <field name="name">secure.guard.browser.user.form</field>
+        <field name="model">secure.guard.browser.user</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_activate" type="object" string="Activate"
+                            class="btn-primary" invisible="state not in ('draft', 'disabled')"
+                            groups="secure_guard_browser.group_browser_manager"
+                            confirm="Activate this account? A new account gets a one-time temporary password that is shown once."/>
+                    <button name="action_reset_password" type="object" string="Reset Password"
+                            invisible="state == 'draft'"
+                            groups="secure_guard_browser.group_browser_manager"
+                            confirm="Issue a new temporary password? The current password stops working and all sessions end."/>
+                    <button name="action_unlock" type="object" string="Unlock"
+                            invisible="not is_locked"
+                            groups="secure_guard_browser.group_browser_manager"/>
+                    <button name="action_open_reason_wizard" type="object" string="Suspend"
+                            context="{'sg_reason_action': 'suspend'}" invisible="state != 'active'"
+                            groups="secure_guard_browser.group_browser_manager"/>
+                    <button name="action_resume" type="object" string="Resume"
+                            invisible="state != 'suspended'"
+                            groups="secure_guard_browser.group_browser_manager"/>
+                    <button name="action_open_reason_wizard" type="object" string="Deactivate"
+                            context="{'sg_reason_action': 'disable'}"
+                            invisible="state not in ('active', 'suspended')"
+                            groups="secure_guard_browser.group_browser_manager"/>
+                    <button name="action_open_reason_wizard" type="object" string="Revoke Sessions"
+                            context="{'sg_reason_action': 'revoke_sessions'}"
+                            invisible="session_count == 0" class="btn-danger"
+                            groups="secure_guard_browser.group_browser_manager"/>
+                    <button name="action_setup_mfa" type="object" string="Set up MFA"
+                            invisible="mfa_enabled or state == 'draft'"
+                            groups="secure_guard_browser.group_browser_manager"/>
+                    <button name="action_disable_mfa" type="object" string="Remove MFA"
+                            invisible="not mfa_enabled"
+                            groups="secure_guard_browser.group_browser_manager"
+                            confirm="Remove the second factor for this user?"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,active,suspended,disabled"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_open_access" type="object" class="oe_stat_button" icon="fa-desktop">
+                            <field name="device_count" widget="statinfo" string="Devices"/>
+                        </button>
+                        <button name="action_open_sessions" type="object" class="oe_stat_button" icon="fa-plug">
+                            <field name="session_count" widget="statinfo" string="Active sessions"/>
+                        </button>
+                        <button name="action_open_logs" type="object" class="oe_stat_button" icon="fa-history"
+                                string="Login history"/>
+                        <button name="action_open_alerts" type="object" class="oe_stat_button" icon="fa-exclamation-triangle">
+                            <field name="alert_count" widget="statinfo" string="Open alerts"/>
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" title="Suspended" bg_color="text-bg-warning" invisible="state != 'suspended'"/>
+                    <widget name="web_ribbon" title="Locked" bg_color="text-bg-danger" invisible="not is_locked"/>
+                    <field name="active" invisible="1"/>
+                    <field name="has_password" invisible="1"/>
+                    <field name="company_id" invisible="1"/>
+                    <div class="oe_title">
+                        <label for="login"/>
+                        <h1><field name="login" placeholder="e.g. rahim.uddin" readonly="state != 'draft'"/></h1>
+                        <field name="name" placeholder="Display name"/>
+                    </div>
+                    <group>
+                        <group string="Account">
+                            <field name="company_id" groups="base.group_multi_company" readonly="state != 'draft'"/>
+                            <field name="employee_id" options="{'no_create': True}"/>
+                            <field name="device_policy"/>
+                        </group>
+                        <group string="Security">
+                            <field name="must_change_password"/>
+                            <field name="temp_password_expires" invisible="not must_change_password"/>
+                            <field name="password_changed_at"/>
+                            <field name="mfa_enabled"/>
+                            <field name="failed_attempts"/>
+                            <field name="locked_until" invisible="not is_locked"/>
+                            <field name="is_locked" invisible="1"/>
+                            <field name="last_login_at"/>
+                            <field name="last_login_ip"/>
+                        </group>
+                    </group>
+                    <group string="Suspension" invisible="state != 'suspended'">
+                        <field name="suspended_reason"/>
+                        <field name="suspended_on"/>
+                    </group>
+                    <group string="Deactivation" invisible="state != 'disabled'">
+                        <field name="disabled_reason"/>
+                    </group>
+                    <notebook>
+                        <page string="Authorised devices" name="devices">
+                            <div class="alert alert-info" role="alert" invisible="device_policy != 'assigned'">
+                                This user can sign in only from the devices listed here.
+                            </div>
+                            <field name="access_ids" readonly="device_policy != 'assigned'">
+                                <tree editable="bottom">
+                                    <field name="device_id" options="{'no_create': True}"
+                                           domain="[('company_id', '=', parent.company_id)]"/>
+                                    <field name="device_state" widget="badge"/>
+                                    <field name="device_employee_id"/>
+                                    <field name="note"/>
+                                    <field name="granted_by"/>
+                                    <field name="granted_on"/>
+                                </tree>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_sgb_user_search" model="ir.ui.view">
+        <field name="name">secure.guard.browser.user.search</field>
+        <field name="model">secure.guard.browser.user</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="login"/>
+                <field name="name"/>
+                <field name="employee_id"/>
+                <filter name="f_active" string="Active" domain="[('state', '=', 'active')]"/>
+                <filter name="f_suspended" string="Suspended" domain="[('state', '=', 'suspended')]"/>
+                <filter name="f_disabled" string="Disabled" domain="[('state', '=', 'disabled')]"/>
+                <filter name="f_draft" string="Not activated" domain="[('state', '=', 'draft')]"/>
+                <separator/>
+                <filter name="f_mfa" string="MFA enabled" domain="[('mfa_enabled', '=', True)]"/>
+                <filter name="f_change" string="Must change password" domain="[('must_change_password', '=', True)]"/>
+                <filter name="f_archived" string="Archived" domain="[('active', '=', False)]"/>
+                <group expand="0" string="Group By">
+                    <filter name="g_state" string="Status" context="{'group_by': 'state'}"/>
+                    <filter name="g_company" string="Company" context="{'group_by': 'company_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_sgb_user" model="ir.actions.act_window">
+        <field name="name">Browser Users</field>
+        <field name="res_model">secure.guard.browser.user</field>
+        <field name="view_mode">tree,form</field>
+        <field name="context">{'search_default_f_active': 1}</field>
+    </record>
+
+    <!-- User Access: who may use which device -->
+    <record id="view_sgb_access_tree" model="ir.ui.view">
+        <field name="name">secure.guard.browser.access.tree</field>
+        <field name="model">secure.guard.browser.access</field>
+        <field name="arch" type="xml">
+            <tree editable="bottom" decoration-muted="user_state != 'active'">
+                <field name="user_id" options="{'no_create': True}"/>
+                <field name="employee_id"/>
+                <field name="user_state" widget="badge"/>
+                <field name="device_id" options="{'no_create': True}"/>
+                <field name="device_state" widget="badge"/>
+                <field name="device_employee_id"/>
+                <field name="note"/>
+                <field name="granted_by"/>
+                <field name="granted_on"/>
+                <field name="company_id" groups="base.group_multi_company" column_invisible="1"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_sgb_access_search" model="ir.ui.view">
+        <field name="name">secure.guard.browser.access.search</field>
+        <field name="model">secure.guard.browser.access</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="user_id"/>
+                <field name="device_id"/>
+                <field name="employee_id"/>
+                <group expand="0" string="Group By">
+                    <filter name="g_user" string="User" context="{'group_by': 'user_id'}"/>
+                    <filter name="g_device" string="Device" context="{'group_by': 'device_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_sgb_access" model="ir.actions.act_window">
+        <field name="name">User Access</field>
+        <field name="res_model">secure.guard.browser.access</field>
+        <field name="view_mode">tree</field>
+        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">Grant a browser user access to a device</p>
+            <p>Devices appear here after the Secure Browser is activated on them with a licence.</p></field>
+    </record>
+</odoo>

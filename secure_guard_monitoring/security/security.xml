@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Activity data about employees is more sensitive than device status, so reading it is its
+         own role. Device owners have it; managers and viewers do not unless it is granted. -->
+    <record id="group_monitor_viewer" model="res.groups">
+        <field name="name">Activity Viewer (employee monitoring data)</field>
+        <field name="category_id" ref="secure_guard_license.module_category_secure_guard"/>
+        <field name="implied_ids" eval="[(4, ref('secure_guard_device.group_device_viewer'))]"/>
+        <field name="comment">Can read application, website, active/idle, USB, network and session records of the computers of its own company.</field>
+    </record>
+    <record id="secure_guard_device.group_device_owner" model="res.groups">
+        <field name="implied_ids" eval="[(4, ref('group_monitor_viewer'))]"/>
+    </record>
+
+    <!-- Tenant isolation: global rules apply to every non-superuser. -->
+    <record id="rule_monitor_notice_company" model="ir.rule">
+        <field name="name">Monitoring notice: own companies only</field>
+        <field name="model_id" ref="model_secure_guard_monitor_notice"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_monitor_ack_company" model="ir.rule">
+        <field name="name">Notice acknowledgement: own companies only</field>
+        <field name="model_id" ref="model_secure_guard_monitor_notice_ack"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_monitor_app_company" model="ir.rule">
+        <field name="name">Application usage: own companies only</field>
+        <field name="model_id" ref="model_secure_guard_monitor_app_usage"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_monitor_domain_company" model="ir.rule">
+        <field name="name">Website domains: own companies only</field>
+        <field name="model_id" ref="model_secure_guard_monitor_domain_visit"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_monitor_activity_company" model="ir.rule">
+        <field name="name">Active/idle time: own companies only</field>
+        <field name="model_id" ref="model_secure_guard_monitor_activity"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_monitor_event_company" model="ir.rule">
+        <field name="name">Computer events: own companies only</field>
+        <field name="model_id" ref="model_secure_guard_monitor_event"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+</odoo>

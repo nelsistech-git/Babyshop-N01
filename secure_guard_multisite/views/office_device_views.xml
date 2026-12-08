@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_sg_office_form_multisite" model="ir.ui.view">
+        <field name="name">secure.guard.office.form.multisite</field>
+        <field name="model">secure.guard.office</field>
+        <field name="inherit_id" ref="secure_guard_network.view_sg_office_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='note']" position="before">
+                <group string="Network and VPN">
+                    <group>
+                        <field name="egress_policy"/>
+                        <field name="vpn_gateway_ids" widget="many2many_tags"/>
+                    </group>
+                    <group>
+                        <field name="device_count"/>
+                        <field name="connection_count"/>
+                        <button name="action_open_devices" type="object" string="Computers of this office"
+                                class="btn-link"/>
+                        <button name="action_open_connections" type="object" string="Connection history"
+                                class="btn-link"/>
+                    </group>
+                </group>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_sg_device_form_multisite" model="ir.ui.view">
+        <field name="name">secure.guard.device.form.multisite</field>
+        <field name="model">secure.guard.device</field>
+        <field name="inherit_id" ref="secure_guard_device.view_sg_device_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//button[@name='action_verify_log_chain']" position="after">
+                <button name="action_open_reassign_wizard" type="object" string="Reassign"
+                        groups="secure_guard_device.group_device_manager"/>
+                <button name="action_open_license_reassign_wizard" type="object" string="Move to licence"
+                        groups="secure_guard_device.group_device_owner"/>
+                <button name="%(action_sg_device_diag)d" type="action" string="Connection check"
+                        context="{'default_device_id': id}"/>
+            </xpath>
+            <xpath expr="//page[@name='log']" position="after">
+                <page string="Connections" name="connections">
+                    <button name="action_open_connections" type="object" string="Open full history" class="btn-link"/>
+                    <field name="connection_ids" nolabel="1" limit="20">
+                        <tree>
+                            <field name="product"/><field name="public_ip"/><field name="local_ips"/>
+                            <field name="ip_change"/><field name="egress"/>
+                            <field name="started_at"/><field name="last_seen_at"/>
+                        </tree>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

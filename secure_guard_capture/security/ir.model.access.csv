@@ -1,0 +1,5 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_sg_shot_reviewer,secure.guard.screenshot reviewer,model_secure_guard_screenshot,group_capture_reviewer,1,0,0,0
+access_sg_cam_viewer,secure.guard.camera.session viewer,model_secure_guard_camera_session,secure_guard_device.group_device_viewer,1,0,0,0
+access_sg_cap_audit_viewer,secure.guard.capture.audit viewer,model_secure_guard_capture_audit,secure_guard_device.group_device_viewer,1,0,0,0
+access_sg_cam_wizard_owner,secure.guard.camera.request.wizard owner,model_secure_guard_camera_request_wizard,secure_guard_device.group_device_owner,1,1,1,1

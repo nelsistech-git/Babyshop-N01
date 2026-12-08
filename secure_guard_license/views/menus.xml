@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_sg_root" name="Secure Guard" sequence="60"
+              web_icon="secure_guard_license,static/description/icon.png"
+              groups="group_license_viewer"/>
+
+    <menuitem id="menu_sg_licenses" name="Licences" parent="menu_sg_root" sequence="10"
+              groups="group_license_viewer"/>
+    <menuitem id="menu_sg_dashboard" name="Dashboard" parent="menu_sg_licenses" sequence="1"
+              action="action_sg_dashboard" groups="group_license_viewer"/>
+    <menuitem id="menu_sg_generate" name="Generate License" parent="menu_sg_licenses" sequence="2"
+              action="action_sg_generate_wizard" groups="group_license_manager"/>
+    <menuitem id="menu_sg_all" name="All Licenses" parent="menu_sg_licenses" sequence="3"
+              action="action_sg_license" groups="group_license_viewer"/>
+    <menuitem id="menu_sg_active" name="Active Licenses" parent="menu_sg_licenses" sequence="4"
+              action="action_sg_license_active" groups="group_license_viewer"/>
+    <menuitem id="menu_sg_expired" name="Expired Licenses" parent="menu_sg_licenses" sequence="5"
+              action="action_sg_license_expired" groups="group_license_viewer"/>
+    <menuitem id="menu_sg_suspended" name="Suspended Licenses" parent="menu_sg_licenses" sequence="6"
+              action="action_sg_license_suspended" groups="group_license_viewer"/>
+
+    <menuitem id="menu_sg_devices_root" name="Installations" parent="menu_sg_root" sequence="20"
+              groups="group_license_viewer"/>
+    <menuitem id="menu_sg_activations" name="Activation History" parent="menu_sg_devices_root"
+              sequence="1" action="action_sg_activation" groups="group_license_viewer"/>
+    <menuitem id="menu_sg_device_assign" name="Device Assignment" parent="menu_sg_devices_root"
+              sequence="2" action="action_sg_device_assign" groups="group_license_viewer"/>
+    <menuitem id="menu_sg_devices" name="All Devices" parent="menu_sg_devices_root"
+              sequence="3" action="action_sg_device" groups="group_license_viewer"/>
+    <menuitem id="menu_sg_log" name="Event Log" parent="menu_sg_devices_root"
+              sequence="4" action="action_sg_log" groups="group_license_viewer"/>
+
+    <menuitem id="menu_sg_config" name="Configuration" parent="menu_sg_root" sequence="90"
+              groups="group_license_manager"/>
+    <menuitem id="menu_sg_plans" name="Licence Plans" parent="menu_sg_config" sequence="1"
+              action="action_sg_plan" groups="group_license_manager"/>
+</odoo>
