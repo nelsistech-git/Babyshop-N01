@@ -1,0 +1,273 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ============================ Speed ============================ -->
+    <record id="view_cctv_speed_tree" model="ir.ui.view">
+        <field name="name">cctv.speed.sample.tree</field>
+        <field name="model">cctv.speed.sample</field>
+        <field name="arch" type="xml">
+            <tree decoration-danger="band == 'red'" decoration-warning="band == 'yellow'" create="0" class="cctv-ui">
+                <field name="sample_time"/>
+                <field name="camera_id"/>
+                <field name="vehicle_type"/>
+                <field name="speed_kph"/>
+                <field name="lane"/>
+                <field name="direction" optional="show"/>
+                <field name="band" widget="badge" decoration-success="band == 'green'" decoration-warning="band == 'yellow'"
+                       decoration-danger="band == 'red'"/>
+                <field name="track_ref" optional="hide"/>
+            </tree>
+        </field>
+    </record>
+    <record id="view_cctv_speed_search" model="ir.ui.view">
+        <field name="name">cctv.speed.sample.search</field>
+        <field name="model">cctv.speed.sample</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="camera_id"/>
+                <filter name="f_speeding" string="Over limit" domain="[('is_speeding', '=', True)]"/>
+                <filter name="f_fast" string="Fast (yellow)" domain="[('band', '=', 'yellow')]"/>
+                <filter name="f_today" string="Today"
+                        domain="[('sample_time', '&gt;=', context_today().strftime('%Y-%m-%d 00:00:00'))]"/>
+                <group expand="0" string="Group By">
+                    <filter name="g_cam" string="Camera" context="{'group_by': 'camera_id'}"/>
+                    <filter name="g_type" string="Vehicle type" context="{'group_by': 'vehicle_type'}"/>
+                    <filter name="g_lane" string="Lane" context="{'group_by': 'lane'}"/>
+                    <filter name="g_hour" string="Hour" context="{'group_by': 'sample_time:hour'}"/>
+                    <filter name="g_band" string="Speed band" context="{'group_by': 'band'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="view_cctv_speed_pivot" model="ir.ui.view">
+        <field name="name">cctv.speed.sample.pivot</field>
+        <field name="model">cctv.speed.sample</field>
+        <field name="arch" type="xml">
+            <pivot string="Speed statistics">
+                <field name="camera_id" type="row"/>
+                <field name="vehicle_type" type="col"/>
+                <field name="speed_kph" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+    <record id="view_cctv_speed_graph" model="ir.ui.view">
+        <field name="name">cctv.speed.sample.graph</field>
+        <field name="model">cctv.speed.sample</field>
+        <field name="arch" type="xml">
+            <graph string="Average speed per hour" type="line">
+                <field name="sample_time" interval="hour"/>
+                <field name="speed_kph" type="measure"/>
+            </graph>
+        </field>
+    </record>
+    <record id="action_cctv_speed" model="ir.actions.act_window">
+        <field name="name">Speed Monitoring</field>
+        <field name="res_model">cctv.speed.sample</field>
+        <field name="view_mode">graph,pivot,tree</field>
+    </record>
+
+    <!-- ============================ Tables ============================ -->
+    <record id="view_cctv_table_kanban" model="ir.ui.view">
+        <field name="name">cctv.table.kanban</field>
+        <field name="model">cctv.table</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="state" class="cctv-ui" create="0" group_create="0">
+                <field name="state"/>
+                <field name="color"/>
+                <templates>
+                    <t t-name="kanban-box">
+                        <div t-attf-class="oe_kanban_color_#{record.color.raw_value} oe_kanban_card oe_kanban_global_click p-2">
+                            <strong><field name="name"/></strong>
+                            <span class="float-end badge text-bg-light"><field name="timer_label"/></span>
+                            <div><field name="camera_id"/></div>
+                            <div><field name="people"/> / <field name="seats"/> <i class="fa fa-users" title="Guests"/></div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+    <record id="view_cctv_table_tree" model="ir.ui.view">
+        <field name="name">cctv.table.tree</field>
+        <field name="model">cctv.table</field>
+        <field name="arch" type="xml">
+            <tree editable="bottom" decoration-danger="state == 'occupied'" decoration-warning="state == 'needs_cleaning'"
+                  decoration-success="state == 'free'" class="cctv-ui">
+                <field name="name"/>
+                <field name="code"/>
+                <field name="camera_id"/>
+                <field name="seats"/>
+                <field name="state" readonly="1"/>
+                <field name="timer_label" readonly="1" string="Timer"/>
+                <field name="people" readonly="1"/>
+                <field name="last_cleaned_at" optional="show"/>
+                <button name="action_mark_cleaned" type="object" string="Mark Cleaned" icon="fa-check"
+                        invisible="state != 'needs_cleaning'"/>
+            </tree>
+        </field>
+    </record>
+    <record id="view_cctv_table_form" model="ir.ui.view">
+        <field name="name">cctv.table.form</field>
+        <field name="model">cctv.table</field>
+        <field name="arch" type="xml">
+            <form class="cctv-ui">
+                <header>
+                    <button name="action_mark_cleaned" type="object" string="Mark Cleaned" class="btn-primary"
+                            invisible="state != 'needs_cleaning'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="free,occupied,needs_cleaning"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_sessions" type="object" class="oe_stat_button" icon="fa-history">
+                            <field name="session_count" widget="statinfo" string="Sessions"/>
+                        </button>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="code"/>
+                            <field name="camera_id"/>
+                            <field name="seats"/>
+                        </group>
+                        <group>
+                            <field name="timer_label" string="In this status"/>
+                            <field name="people"/>
+                            <field name="state_since"/>
+                            <field name="last_cleaned_at"/>
+                            <field name="active"/>
+                        </group>
+                    </group>
+                </sheet>
+                <div class="oe_chatter"><field name="message_ids"/></div>
+            </form>
+        </field>
+    </record>
+    <record id="action_cctv_table" model="ir.actions.act_window">
+        <field name="name">Table Board</field>
+        <field name="res_model">cctv.table</field>
+        <field name="view_mode">kanban,tree,form</field>
+    </record>
+
+    <record id="view_cctv_table_session_tree" model="ir.ui.view">
+        <field name="name">cctv.table.session.tree</field>
+        <field name="model">cctv.table.session</field>
+        <field name="arch" type="xml">
+            <tree decoration-warning="seated_before_clean" create="0" class="cctv-ui">
+                <field name="table_id"/>
+                <field name="start"/>
+                <field name="end"/>
+                <field name="duration_minutes" widget="float_time" string="Stay (h:mm)"/>
+                <field name="max_people"/>
+                <field name="cleaned_at" optional="show"/>
+                <field name="clean_wait_minutes" optional="show"/>
+                <field name="seated_before_clean" optional="show"/>
+            </tree>
+        </field>
+    </record>
+    <record id="view_cctv_table_session_pivot" model="ir.ui.view">
+        <field name="name">cctv.table.session.pivot</field>
+        <field name="model">cctv.table.session</field>
+        <field name="arch" type="xml">
+            <pivot string="Table report">
+                <field name="table_id" type="row"/>
+                <field name="start" interval="day" type="col"/>
+                <field name="duration_minutes" type="measure"/>
+                <field name="clean_wait_minutes" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+    <record id="view_cctv_table_session_graph" model="ir.ui.view">
+        <field name="name">cctv.table.session.graph</field>
+        <field name="model">cctv.table.session</field>
+        <field name="arch" type="xml">
+            <graph string="Table turnover per day" type="bar">
+                <field name="start" interval="day"/>
+                <field name="office_id"/>
+            </graph>
+        </field>
+    </record>
+    <record id="action_cctv_table_session" model="ir.actions.act_window">
+        <field name="name">Table Report (Manager)</field>
+        <field name="res_model">cctv.table.session</field>
+        <field name="view_mode">pivot,graph,tree</field>
+    </record>
+
+    <!-- ============================ Workstations ============================ -->
+    <record id="view_cctv_workstation_kanban" model="ir.ui.view">
+        <field name="name">cctv.workstation.kanban</field>
+        <field name="model">cctv.workstation</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="status" class="cctv-ui" create="0" group_create="0">
+                <field name="status"/>
+                <field name="color"/>
+                <templates>
+                    <t t-name="kanban-box">
+                        <div t-attf-class="oe_kanban_color_#{record.color.raw_value} oe_kanban_card oe_kanban_global_click p-2">
+                            <strong><field name="name"/></strong>
+                            <span class="float-end badge text-bg-light"><field name="timer_label"/></span>
+                            <div><field name="employee_id"/></div>
+                            <div class="text-muted"><field name="camera_id"/></div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+    <record id="view_cctv_workstation_tree" model="ir.ui.view">
+        <field name="name">cctv.workstation.tree</field>
+        <field name="model">cctv.workstation</field>
+        <field name="arch" type="xml">
+            <tree editable="bottom" decoration-danger="status in ('absent', 'phone')"
+                  decoration-warning="status == 'idle'" decoration-success="status == 'working'" class="cctv-ui">
+                <field name="name"/>
+                <field name="code"/>
+                <field name="camera_id"/>
+                <field name="employee_id"/>
+                <field name="status" readonly="1"/>
+                <field name="timer_label" readonly="1" string="Timer"/>
+            </tree>
+        </field>
+    </record>
+    <record id="action_cctv_workstation" model="ir.actions.act_window">
+        <field name="name">Workstation Board</field>
+        <field name="res_model">cctv.workstation</field>
+        <field name="view_mode">kanban,tree</field>
+    </record>
+
+    <record id="view_cctv_workstation_log_pivot" model="ir.ui.view">
+        <field name="name">cctv.workstation.log.pivot</field>
+        <field name="model">cctv.workstation.log</field>
+        <field name="arch" type="xml">
+            <pivot string="Desk time by status">
+                <field name="workstation_id" type="row"/>
+                <field name="status" type="col"/>
+                <field name="duration_minutes" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+    <record id="view_cctv_workstation_log_tree" model="ir.ui.view">
+        <field name="name">cctv.workstation.log.tree</field>
+        <field name="model">cctv.workstation.log</field>
+        <field name="arch" type="xml">
+            <tree create="0" class="cctv-ui">
+                <field name="workstation_id"/>
+                <field name="employee_id"/>
+                <field name="status"/>
+                <field name="start"/>
+                <field name="end"/>
+                <field name="duration_minutes"/>
+            </tree>
+        </field>
+    </record>
+    <record id="action_cctv_workstation_log" model="ir.actions.act_window">
+        <field name="name">Desk Time Report</field>
+        <field name="res_model">cctv.workstation.log</field>
+        <field name="view_mode">pivot,tree</field>
+    </record>
+
+    <!-- ============================ Menus ============================ -->
+    <menuitem id="menu_cctv_speed" name="Speed Monitoring" parent="menu_cctv_vision" action="action_cctv_speed" sequence="7"/>
+    <menuitem id="menu_cctv_table" name="Table Board" parent="menu_cctv_vision" action="action_cctv_table" sequence="8"/>
+    <menuitem id="menu_cctv_table_session" name="Table Report" parent="menu_cctv_vision" action="action_cctv_table_session" sequence="9"/>
+    <menuitem id="menu_cctv_workstation" name="Workstation Board" parent="menu_cctv_vision" action="action_cctv_workstation" sequence="10"/>
+    <menuitem id="menu_cctv_workstation_log" name="Desk Time Report" parent="menu_cctv_vision" action="action_cctv_workstation_log" sequence="11"/>
+</odoo>

@@ -1,7 +1,9 @@
 # -*- coding: utf-8 -*-
 import base64
+import hashlib
 
 from odoo import _, api, fields, models
+from odoo.exceptions import UserError, ValidationError
 
 
 def is_real_photo(b64_value):
@@ -26,6 +28,57 @@ class CctvPersonFaceImage(models.Model):
     image = fields.Binary(required=True, attachment=True)
     sequence = fields.Integer(default=10)
     active = fields.Boolean(default=True)
+    filename = fields.Char(help='Original file name when uploaded in bulk.')
+    sha1 = fields.Char(readonly=True, index=True, copy=False, help='Fingerprint used to skip the same photo uploaded twice.')
+    employee_id = fields.Many2one(related='person_id.employee_id', store=True, index=True)
+
+    @api.constrains('image')
+    def _check_real_photo(self):
+        for rec in self:
+            if rec.image and not is_real_photo(rec.image):
+                raise ValidationError(_('"%s" is not a JPEG / PNG / WEBP photo.') % (rec.name or rec.filename or ''))
+
+    def _bump(self):
+        self.env['cctv.attendance.config'].bump_version()
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        for vals in vals_list:
+            if vals.get('image') and not vals.get('sha1'):
+                try:
+                    vals['sha1'] = hashlib.sha1(base64.b64decode(vals['image'])).hexdigest()
+                except Exception:
+                    pass
+        recs = super().create(vals_list)
+        recs._bump()           # the face service reloads its gallery on the next poll
+        return recs
+
+    def write(self, vals):
+        if vals.get('image') and 'sha1' not in vals:
+            try:
+                vals = dict(vals, sha1=hashlib.sha1(base64.b64decode(vals['image'])).hexdigest())
+            except Exception:
+                pass
+        res = super().write(vals)
+        if {'image', 'active', 'person_id'} & set(vals):
+            self._bump()
+        return res
+
+    def unlink(self):
+        res = super().unlink()
+        self.env['cctv.attendance.config'].bump_version()
+        return res
+
+    def action_make_primary(self):
+        """Use this photo as the person's main face photo (the old main photo is kept as an extra photo)."""
+        self.ensure_one()
+        person = self.person_id.sudo()
+        old = person.photo
+        person.photo = self.image
+        if old and is_real_photo(old):
+            self.sudo().image = old
+            self.name = (self.name or '') + ' (previous main)'
+        return True
 
 
 class CctvPersonAttendance(models.Model):
@@ -100,6 +153,80 @@ class CctvPersonAttendance(models.Model):
             out.append({'kind': 'employee', 'id': emp.id,
                         'key': 'employee:%s:%s' % (emp.id, self._binary_version(emp, 'image_1920'))})
         return out
+
+    def _add_face_photos(self, entries, label=None, first_is_main=True):
+        """entries: [{'name': 'a.jpg', 'datas': <base64>}]. Returns (added, [skipped reasons]).
+        One place for the rules, used by the Odoo upload wizard and the mobile app."""
+        self.ensure_one()
+        person = self.sudo()
+        cfg = self.env['cctv.attendance.config']
+        max_total, max_bytes = cfg.param('max_extra_photos'), cfg.param('max_photo_mb') * 1024 * 1024
+        have = {i.sha1 for i in person.face_image_ids if i.sha1}
+        have |= {hashlib.sha1(base64.b64decode(i.image)).hexdigest() for i in person.face_image_ids if i.image and not i.sha1}
+        room = max(max_total - len(person.face_image_ids), 0)
+        main_missing = not is_real_photo(person.photo)
+        ok, skipped = 0, []
+        Image = self.env['cctv.person.face.image'].sudo()
+        for ent in entries or []:
+            name = ent.get('name') or _('photo')
+            datas = ent.get('datas') or b''
+            try:
+                raw = base64.b64decode(datas)
+            except Exception:
+                raw = b''
+            if not raw or not is_real_photo(datas):
+                skipped.append(_('%s: not a JPEG / PNG / WEBP photo') % name)
+                continue
+            if len(raw) > max_bytes:
+                skipped.append(_('%s: larger than %s MB') % (name, max_bytes // 1024 // 1024))
+                continue
+            digest = hashlib.sha1(raw).hexdigest()
+            if digest in have:
+                skipped.append(_('%s: same photo already uploaded') % name)
+                continue
+            if main_missing and first_is_main:
+                person.photo = datas
+                main_missing = False
+                have.add(digest)
+                ok += 1
+                continue
+            if room <= 0:
+                skipped.append(_('%s: limit of %s extra photos reached') % (name, max_total))
+                continue
+            stem = name.rsplit('.', 1)[0] if '.' in name else name
+            Image.create({'person_id': person.id, 'image': datas, 'filename': name,
+                          'name': ('%s - %s' % (label, stem)) if label else stem,
+                          'sequence': 10 + len(person.face_image_ids)})
+            have.add(digest)
+            room -= 1
+            ok += 1
+        if ok:
+            person.write({'attendance_enroll_state': 'unknown', 'attendance_enroll_note': False})
+        return ok, skipped
+
+    @api.model
+    def api_add_face_photos(self, employee_id, entries, label=None):
+        """RPC for the mobile app: add many photos to an employee (face entry created if missing).
+        Same permission rule as the Odoo upload screen."""
+        self.env['cctv.person.face.upload']._check_access()
+        emp = self.env['hr.employee'].browse(int(employee_id)).exists()
+        if not emp:
+            raise UserError(_('Employee not found.'))
+        wiz = self.env['cctv.person.face.upload'].new({'employee_id': emp.id})
+        person = wiz._person()
+        ok, skipped = person._add_face_photos(entries, label=label)
+        return {'added': ok, 'skipped': skipped, 'person_id': person.id}
+
+    def action_upload_face_photos(self):
+        """Open the multi-photo upload for this person."""
+        self.ensure_one()
+        return self.env['cctv.person.face.upload']._open(person=self)
+
+    def action_open_face_gallery(self):
+        self.ensure_one()
+        return {'type': 'ir.actions.act_window', 'name': _('Face photos - %s', self.name),
+                'res_model': 'cctv.person.face.image', 'view_mode': 'kanban,tree,form',
+                'domain': [('person_id', '=', self.id)], 'context': {'default_person_id': self.id, 'active_test': False}}
 
     def action_open_attendance_punches(self):
         self.ensure_one()

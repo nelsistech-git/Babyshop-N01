@@ -29,3 +29,11 @@ class HrAttendance(models.Model):
         string='Closed Automatically', readonly=True,
         help='The employee never checked out; the attendance was closed at the last time they were seen. '
              'Please verify it before payroll.')
+
+    cctv_early_minutes = fields.Float(
+        string='Minutes Before Shift End', readonly=True,
+        help='Minutes between this check-out and the scheduled shift end (CCTV Monitoring Assignment). '
+             '0 when the employee stayed until the end or has no assignment.')
+    cctv_left_early = fields.Boolean(
+        string='Left Early', readonly=True,
+        help='Checked out earlier than shift end minus the grace minutes of the Monitoring Assignment.')

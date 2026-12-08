@@ -217,6 +217,9 @@ def probe_ffprobe(rtsp_url):
         raise ProbeError('ffprobe is not installed on the Odoo server.')
     if not rtsp_url:
         raise ProbeError('No RTSP URL for ffprobe.')
+    from .net_safety import url_scheme_ok
+    if not url_scheme_ok(rtsp_url):
+        raise ProbeError('Stream URL must start with rtsp://, rtsps://, rtmp://, http:// or https://')
     try:
         proc = subprocess.run(
             [exe, '-v', 'error', '-rtsp_transport', 'tcp', '-select_streams', 'v:0',

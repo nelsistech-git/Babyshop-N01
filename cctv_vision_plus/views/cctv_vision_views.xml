@@ -1,0 +1,500 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ============================ Container ============================ -->
+    <record id="view_cctv_container_log_tree" model="ir.ui.view">
+        <field name="name">cctv.container.log.tree</field>
+        <field name="model">cctv.container.log</field>
+        <field name="arch" type="xml">
+            <tree decoration-danger="read_status == 'invalid'" decoration-warning="read_status == 'repaired'"
+                  decoration-bf="watch_id" class="cctv-ui">
+                <field name="event_time"/>
+                <field name="container_pretty"/>
+                <field name="owner_code" optional="show"/>
+                <field name="size_type"/>
+                <field name="type_label" optional="show"/>
+                <field name="direction"/>
+                <field name="truck_plate" optional="show"/>
+                <field name="camera_id"/>
+                <field name="office_id" optional="hide"/>
+                <field name="confidence" optional="hide"/>
+                <field name="read_status" widget="badge" decoration-success="read_status == 'valid'"
+                       decoration-warning="read_status == 'repaired'" decoration-danger="read_status == 'invalid'"/>
+                <field name="review_state" widget="badge"/>
+                <field name="watch_id" column_invisible="1"/>
+            </tree>
+        </field>
+    </record>
+    <record id="view_cctv_container_log_form" model="ir.ui.view">
+        <field name="name">cctv.container.log.form</field>
+        <field name="model">cctv.container.log</field>
+        <field name="arch" type="xml">
+            <form class="cctv-ui">
+                <header>
+                    <button name="action_confirm" type="object" string="Confirm Reading" class="btn-primary"
+                            invisible="review_state != 'pending'"/>
+                    <field name="review_state" widget="statusbar" statusbar_visible="pending,confirmed,corrected"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="container_no" placeholder="EITU0509780"/></h1>
+                        <h3><field name="container_pretty" readonly="1"/></h3>
+                    </div>
+                    <group>
+                        <group string="ISO 6346">
+                            <field name="owner_code"/>
+                            <field name="category"/>
+                            <field name="serial_no"/>
+                            <field name="check_digit_read"/>
+                            <field name="check_digit_expected"/>
+                            <field name="iso_valid"/>
+                            <field name="read_status"/>
+                        </group>
+                        <group string="Size / Type">
+                            <field name="size_type"/>
+                            <field name="length_ft"/>
+                            <field name="height_label"/>
+                            <field name="type_label"/>
+                        </group>
+                        <group string="Gate">
+                            <field name="camera_id"/>
+                            <field name="office_id"/>
+                            <field name="direction"/>
+                            <field name="event_time"/>
+                            <field name="last_seen"/>
+                            <field name="sightings"/>
+                            <field name="confidence"/>
+                        </group>
+                        <group string="Truck / Alerts">
+                            <field name="truck_plate"/>
+                            <field name="vehicle_log_id"/>
+                            <field name="watch_id"/>
+                            <field name="alert_id"/>
+                        </group>
+                    </group>
+                    <field name="snapshot" widget="image" options="{'size': [0, 320]}"/>
+                    <field name="has_clip" invisible="1"/>
+                    <field name="clip_player" nolabel="1" invisible="not has_clip"/>
+                    <button name="action_play_clip" type="object" string="Play Clip" class="btn-secondary" icon="fa-play-circle"/>
+                    <field name="event_id" invisible="1"/>
+                    <field name="note" placeholder="Notes..."/>
+                </sheet>
+                <div class="oe_chatter"><field name="message_ids"/></div>
+            </form>
+        </field>
+    </record>
+    <record id="view_cctv_container_log_search" model="ir.ui.view">
+        <field name="name">cctv.container.log.search</field>
+        <field name="model">cctv.container.log</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="container_no"/>
+                <field name="owner_code"/>
+                <field name="truck_plate"/>
+                <field name="camera_id"/>
+                <filter name="f_bad" string="Check digit failed" domain="[('read_status', '=', 'invalid')]"/>
+                <filter name="f_pending" string="To review" domain="[('review_state', '=', 'pending')]"/>
+                <filter name="f_watch" string="Watch-list hits" domain="[('watch_id', '!=', False)]"/>
+                <filter name="f_in" string="Inbound" domain="[('direction', '=', 'in')]"/>
+                <filter name="f_out" string="Outbound" domain="[('direction', '=', 'out')]"/>
+                <filter name="f_today" string="Today"
+                        domain="[('event_time', '&gt;=', context_today().strftime('%Y-%m-%d 00:00:00'))]"/>
+                <group expand="0" string="Group By">
+                    <filter name="g_owner" string="Owner code" context="{'group_by': 'owner_code'}"/>
+                    <filter name="g_dir" string="Direction" context="{'group_by': 'direction'}"/>
+                    <filter name="g_day" string="Day" context="{'group_by': 'event_time:day'}"/>
+                    <filter name="g_cam" string="Camera" context="{'group_by': 'camera_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="view_cctv_container_log_graph" model="ir.ui.view">
+        <field name="name">cctv.container.log.graph</field>
+        <field name="model">cctv.container.log</field>
+        <field name="arch" type="xml">
+            <graph string="Containers per day" type="bar">
+                <field name="event_time" interval="day"/>
+                <field name="direction"/>
+            </graph>
+        </field>
+    </record>
+    <record id="action_cctv_container_log" model="ir.actions.act_window">
+        <field name="name">Container Gate Log</field>
+        <field name="res_model">cctv.container.log</field>
+        <field name="view_mode">tree,form,graph</field>
+        <field name="context">{'search_default_f_today': 1}</field>
+    </record>
+
+    <record id="view_cctv_container_watch_tree" model="ir.ui.view">
+        <field name="name">cctv.container.watch.tree</field>
+        <field name="model">cctv.container.watch</field>
+        <field name="arch" type="xml">
+            <tree editable="bottom" class="cctv-ui">
+                <field name="name"/>
+                <field name="reason"/>
+                <field name="severity"/>
+                <field name="active" widget="boolean_toggle"/>
+            </tree>
+        </field>
+    </record>
+    <record id="action_cctv_container_watch" model="ir.actions.act_window">
+        <field name="name">Container Watchlist</field>
+        <field name="res_model">cctv.container.watch</field>
+        <field name="view_mode">tree</field>
+    </record>
+
+    <!-- ============================ Traffic ============================ -->
+    <record id="view_cctv_traffic_tree" model="ir.ui.view">
+        <field name="name">cctv.traffic.violation.tree</field>
+        <field name="model">cctv.traffic.violation</field>
+        <field name="arch" type="xml">
+            <tree decoration-muted="state == 'dismissed'" class="cctv-ui">
+                <field name="event_time"/>
+                <field name="violation_type"/>
+                <field name="license_plate"/>
+                <field name="vehicle_type"/>
+                <field name="vehicle_brand" optional="show"/>
+                <field name="signal_state" optional="show"/>
+                <field name="seconds_after_red" optional="hide"/>
+                <field name="camera_id"/>
+                <field name="previous_count" optional="show"/>
+                <field name="state" widget="badge" decoration-info="state == 'new'" decoration-success="state == 'confirmed'"
+                       decoration-muted="state == 'dismissed'"/>
+            </tree>
+        </field>
+    </record>
+    <record id="view_cctv_traffic_form" model="ir.ui.view">
+        <field name="name">cctv.traffic.violation.form</field>
+        <field name="model">cctv.traffic.violation</field>
+        <field name="arch" type="xml">
+            <form class="cctv-ui">
+                <header>
+                    <button name="action_confirm" type="object" string="Confirm" class="btn-primary" invisible="state != 'new'"/>
+                    <button name="action_dismiss" type="object" string="False Alarm" invisible="state not in ('new', 'confirmed')"/>
+                    <button name="action_reported" type="object" string="Mark Reported" invisible="state != 'confirmed'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="new,confirmed,reported"/>
+                </header>
+                <sheet>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="violation_type"/>
+                            <field name="event_time"/>
+                            <field name="camera_id"/>
+                            <field name="office_id"/>
+                            <field name="signal_state"/>
+                            <field name="seconds_after_red"/>
+                            <field name="speed_kph"/>
+                            <field name="confidence"/>
+                        </group>
+                        <group>
+                            <field name="license_plate"/>
+                            <field name="vehicle_type"/>
+                            <field name="vehicle_brand"/>
+                            <field name="previous_count"/>
+                            <field name="event_id"/>
+                            <field name="vehicle_log_id"/>
+                        </group>
+                    </group>
+                    <field name="snapshot" widget="image" options="{'size': [0, 320]}"/>
+                    <field name="has_clip" invisible="1"/>
+                    <field name="clip_player" nolabel="1" invisible="not has_clip"/>
+                    <button name="action_play_clip" type="object" string="Play Clip" class="btn-secondary" icon="fa-play-circle"/>
+                    <field name="note" placeholder="Reviewer notes..."/>
+                </sheet>
+                <div class="oe_chatter"><field name="message_ids"/></div>
+            </form>
+        </field>
+    </record>
+    <record id="view_cctv_traffic_search" model="ir.ui.view">
+        <field name="name">cctv.traffic.violation.search</field>
+        <field name="model">cctv.traffic.violation</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="license_plate"/>
+                <field name="camera_id"/>
+                <filter name="f_new" string="To review" domain="[('state', '=', 'new')]"/>
+                <filter name="f_conf" string="Confirmed" domain="[('state', '=', 'confirmed')]"/>
+                <filter name="f_red" string="Red-light" domain="[('violation_type', '=', 'red_light')]"/>
+                <group expand="0" string="Group By">
+                    <filter name="g_type" string="Type" context="{'group_by': 'violation_type'}"/>
+                    <filter name="g_plate" string="Plate" context="{'group_by': 'license_plate'}"/>
+                    <filter name="g_day" string="Day" context="{'group_by': 'event_time:day'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="view_cctv_traffic_graph" model="ir.ui.view">
+        <field name="name">cctv.traffic.violation.graph</field>
+        <field name="model">cctv.traffic.violation</field>
+        <field name="arch" type="xml">
+            <graph string="Violations" type="bar">
+                <field name="event_time" interval="day"/>
+                <field name="violation_type"/>
+            </graph>
+        </field>
+    </record>
+    <record id="action_cctv_traffic" model="ir.actions.act_window">
+        <field name="name">Traffic Violations</field>
+        <field name="res_model">cctv.traffic.violation</field>
+        <field name="view_mode">tree,form,graph</field>
+        <field name="context">{'search_default_f_new': 1}</field>
+    </record>
+
+    <!-- ============================ Parking ============================ -->
+    <record id="view_cctv_parking_tree" model="ir.ui.view">
+        <field name="name">cctv.parking.status.tree</field>
+        <field name="model">cctv.parking.status</field>
+        <field name="arch" type="xml">
+            <tree decoration-danger="is_full" class="cctv-ui">
+                <field name="reading_time"/>
+                <field name="camera_id"/>
+                <field name="office_id"/>
+                <field name="total_slots"/>
+                <field name="occupied_slots"/>
+                <field name="free_slots"/>
+                <field name="occupancy_pct" widget="progressbar"/>
+                <field name="is_full" column_invisible="1"/>
+            </tree>
+        </field>
+    </record>
+    <record id="view_cctv_parking_form" model="ir.ui.view">
+        <field name="name">cctv.parking.status.form</field>
+        <field name="model">cctv.parking.status</field>
+        <field name="arch" type="xml">
+            <form class="cctv-ui">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="camera_id"/>
+                            <field name="reading_time"/>
+                            <field name="total_slots"/>
+                            <field name="occupied_slots"/>
+                            <field name="free_slots"/>
+                            <field name="occupancy_pct"/>
+                        </group>
+                    </group>
+                    <field name="snapshot" widget="image" options="{'size': [0, 320]}"/>
+                    <field name="slot_states"/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="view_cctv_parking_graph" model="ir.ui.view">
+        <field name="name">cctv.parking.status.graph</field>
+        <field name="model">cctv.parking.status</field>
+        <field name="arch" type="xml">
+            <graph string="Occupancy" type="line">
+                <field name="reading_time" interval="hour"/>
+                <field name="occupancy_pct" type="measure"/>
+            </graph>
+        </field>
+    </record>
+    <record id="action_cctv_parking" model="ir.actions.act_window">
+        <field name="name">Parking Occupancy</field>
+        <field name="res_model">cctv.parking.status</field>
+        <field name="view_mode">graph,tree,form</field>
+    </record>
+
+    <!-- ============================ Meters ============================ -->
+    <record id="view_cctv_meter_tree" model="ir.ui.view">
+        <field name="name">cctv.meter.tree</field>
+        <field name="model">cctv.meter</field>
+        <field name="arch" type="xml">
+            <tree class="cctv-ui">
+                <field name="name"/>
+                <field name="code"/>
+                <field name="meter_type"/>
+                <field name="camera_id"/>
+                <field name="office_id"/>
+                <field name="last_value"/>
+                <field name="unit"/>
+                <field name="last_time"/>
+            </tree>
+        </field>
+    </record>
+    <record id="view_cctv_meter_form" model="ir.ui.view">
+        <field name="name">cctv.meter.form</field>
+        <field name="model">cctv.meter</field>
+        <field name="arch" type="xml">
+            <form class="cctv-ui">
+                <sheet>
+                    <div class="oe_title"><h1><field name="name" placeholder="Main water meter"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="code"/>
+                            <field name="meter_type"/>
+                            <field name="camera_id"/>
+                            <field name="office_id"/>
+                        </group>
+                        <group>
+                            <field name="unit"/>
+                            <field name="decimals"/>
+                            <field name="max_daily_use"/>
+                            <field name="last_value"/>
+                            <field name="last_time"/>
+                            <field name="active"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Readings">
+                            <field name="reading_ids" readonly="1">
+                                <tree decoration-warning="state == 'suspect'" decoration-muted="state == 'rejected'">
+                                    <field name="reading_time"/>
+                                    <field name="value"/>
+                                    <field name="delta"/>
+                                    <field name="raw_text"/>
+                                    <field name="confidence"/>
+                                    <field name="state"/>
+                                    <field name="reason"/>
+                                </tree>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <div class="oe_chatter"><field name="message_ids"/></div>
+            </form>
+        </field>
+    </record>
+    <record id="action_cctv_meter" model="ir.actions.act_window">
+        <field name="name">Meters</field>
+        <field name="res_model">cctv.meter</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <record id="view_cctv_meter_reading_tree" model="ir.ui.view">
+        <field name="name">cctv.meter.reading.tree</field>
+        <field name="model">cctv.meter.reading</field>
+        <field name="arch" type="xml">
+            <tree decoration-warning="state == 'suspect'" decoration-muted="state == 'rejected'" class="cctv-ui">
+                <field name="reading_time"/>
+                <field name="meter_id"/>
+                <field name="value"/>
+                <field name="delta" sum="Total use"/>
+                <field name="raw_text"/>
+                <field name="confidence"/>
+                <field name="state" widget="badge"/>
+                <field name="reason"/>
+                <button name="action_accept" type="object" string="Accept" icon="fa-check" invisible="state != 'suspect'"/>
+                <button name="action_reject" type="object" string="Reject" icon="fa-times" invisible="state != 'suspect'"/>
+            </tree>
+        </field>
+    </record>
+    <record id="view_cctv_meter_reading_graph" model="ir.ui.view">
+        <field name="name">cctv.meter.reading.graph</field>
+        <field name="model">cctv.meter.reading</field>
+        <field name="arch" type="xml">
+            <graph string="Consumption" type="line">
+                <field name="reading_time" interval="day"/>
+                <field name="delta" type="measure"/>
+            </graph>
+        </field>
+    </record>
+    <record id="action_cctv_meter_reading" model="ir.actions.act_window">
+        <field name="name">Meter Readings</field>
+        <field name="res_model">cctv.meter.reading</field>
+        <field name="view_mode">tree,graph</field>
+    </record>
+
+    <!-- ============================ Vehicle log: brand ============================ -->
+    <record id="view_cctv_vehicle_log_tree_brand" model="ir.ui.view">
+        <field name="name">cctv.vehicle.log.tree.brand</field>
+        <field name="model">cctv.vehicle.log</field>
+        <field name="inherit_id" ref="cctv_management.view_cctv_vehicle_log_tree"/>
+        <field name="arch" type="xml">
+            <field name="vehicle_type" position="after">
+                <field name="vehicle_brand" optional="show"/>
+                <field name="vehicle_color" optional="hide"/>
+            </field>
+        </field>
+    </record>
+
+    <!-- ============================ Camera form ============================ -->
+    <record id="view_cctv_camera_form_vision" model="ir.ui.view">
+        <field name="name">cctv.camera.form.vision</field>
+        <field name="model">cctv.camera</field>
+        <field name="inherit_id" ref="cctv_management.view_cctv_camera_form"/>
+        <field name="arch" type="xml">
+            <field name="ai_mask_helmet_detection" position="after">
+                <field name="ai_container_recognition"/>
+                <field name="container_direction" invisible="not ai_container_recognition"/>
+                <field name="ai_red_light_detection"/>
+                <field name="ai_vehicle_brand"/>
+                <field name="ai_parking_occupancy"/>
+                <field name="ai_meter_reading"/>
+                <field name="ai_speed_estimation"/>
+                <field name="speed_limit_kph" invisible="not ai_speed_estimation"/>
+                <field name="ai_table_monitoring"/>
+                <field name="table_cleaning_required" invisible="not ai_table_monitoring"/>
+                <field name="ai_workstation_monitoring"/>
+                <field name="vision_zone_json" widget="ace" options="{'mode': 'json'}"
+                       invisible="not (ai_container_recognition or ai_red_light_detection or ai_parking_occupancy or ai_meter_reading or ai_speed_estimation or ai_table_monitoring or ai_workstation_monitoring)"
+                       placeholder='{"stop_line": [[100,300],[540,300]], "signal_roi": [600,20,40,90]}'/>
+            </field>
+        </field>
+    </record>
+
+
+    <!-- ============================ Event media (snapshot + clip) ============================ -->
+    <record id="view_cctv_event_form_media" model="ir.ui.view">
+        <field name="name">cctv.event.form.media</field>
+        <field name="model">cctv.event</field>
+        <field name="inherit_id" ref="cctv_management.view_cctv_event_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='bounding_box']/parent::group" position="before">
+                <group string="Snapshot &amp; Video Clip">
+                    <field name="media_status" nolabel="1" colspan="2" readonly="1"/>
+                    <field name="snapshot_source" invisible="not snapshot_source"/>
+                    <field name="has_clip" invisible="1"/>
+                    <field name="clip_player" nolabel="1" colspan="2" invisible="not has_clip"/>
+                    <field name="clip" filename="clip_filename" invisible="1"/>
+                    <field name="clip_filename" invisible="1"/>
+                    <div colspan="2">
+                        <button name="action_capture_snapshot" type="object" string="Capture Snapshot Now"
+                                class="btn-secondary" icon="fa-camera" invisible="snapshot"/>
+                        <button name="action_play_clip" type="object" string="Play Clip in New Tab"
+                                class="btn-secondary" icon="fa-play-circle"/>
+                    </div>
+                </group>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_cctv_event_tree_media" model="ir.ui.view">
+        <field name="name">cctv.event.tree.media</field>
+        <field name="model">cctv.event</field>
+        <field name="inherit_id" ref="cctv_management.view_cctv_event_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//tree" position="inside">
+                <field name="has_clip" string="Clip" optional="show"/>
+                <field name="snapshot_source" optional="hide"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_cctv_camera_form_snapshot" model="ir.ui.view">
+        <field name="name">cctv.camera.form.snapshot</field>
+        <field name="model">cctv.camera</field>
+        <field name="inherit_id" ref="cctv_management.view_cctv_camera_form"/>
+        <field name="arch" type="xml">
+            <field name="stream_bridge_url" position="after">
+                <field name="snapshot_url" placeholder="http://{ip}/ISAPI/Streaming/channels/101/picture"/>
+                <button name="action_test_snapshot" type="object" string="Test Snapshot" class="btn-secondary"
+                        icon="fa-camera"/>
+            </field>
+        </field>
+    </record>
+
+    <!-- ============================ Menus ============================ -->
+    <menuitem id="menu_cctv_vision" name="Vision AI" parent="cctv_management.menu_cctv_root" sequence="7"/>
+    <menuitem id="menu_cctv_container_log" name="Container Gate Log" parent="menu_cctv_vision"
+              action="action_cctv_container_log" sequence="1"/>
+    <menuitem id="menu_cctv_container_watch" name="Container Watchlist" parent="menu_cctv_vision"
+              action="action_cctv_container_watch" sequence="2"/>
+    <menuitem id="menu_cctv_traffic" name="Traffic Violations" parent="menu_cctv_vision"
+              action="action_cctv_traffic" sequence="3"/>
+    <menuitem id="menu_cctv_parking" name="Parking Occupancy" parent="menu_cctv_vision"
+              action="action_cctv_parking" sequence="4"/>
+    <menuitem id="menu_cctv_meter" name="Meters" parent="menu_cctv_vision" action="action_cctv_meter" sequence="5"/>
+    <menuitem id="menu_cctv_meter_reading" name="Meter Readings" parent="menu_cctv_vision"
+              action="action_cctv_meter_reading" sequence="6"/>
+</odoo>

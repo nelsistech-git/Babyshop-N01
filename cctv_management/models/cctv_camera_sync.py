@@ -236,7 +236,8 @@ class CctvCameraSync(models.Model):
         self.ensure_one()
         cam = self.sudo()
         if cam.rtsp_url:
-            return cam.rtsp_url
+            from odoo.addons.cctv_management.utils.net_safety import url_scheme_ok
+            return cam.rtsp_url if url_scheme_ok(cam.rtsp_url) else False
         if not cam.ip_address:
             return False
         auth = ''

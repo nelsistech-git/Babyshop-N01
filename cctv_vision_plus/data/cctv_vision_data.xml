@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="cron_cctv_parking_gc" model="ir.cron">
+        <field name="name">CCTV Vision: purge old parking readings</field>
+        <field name="model_id" ref="model_cctv_parking_status"/>
+        <field name="state">code</field>
+        <field name="code">model._gc_old()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+        <field name="numbercall">-1</field>
+    </record>
+    <record id="cron_cctv_speed_gc" model="ir.cron">
+        <field name="name">CCTV Vision: purge old speed samples</field>
+        <field name="model_id" ref="model_cctv_speed_sample"/>
+        <field name="state">code</field>
+        <field name="code">model._gc_old()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+        <field name="numbercall">-1</field>
+    </record>
+    <record id="cron_cctv_workstation_gc" model="ir.cron">
+        <field name="name">CCTV Vision: purge old workstation history</field>
+        <field name="model_id" ref="model_cctv_workstation_log"/>
+        <field name="state">code</field>
+        <field name="code">model._gc_old()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+        <field name="numbercall">-1</field>
+    </record>
+    <record id="cron_cctv_table_alerts" model="ir.cron">
+        <field name="name">CCTV Vision: table not-cleaned / long-stay alerts</field>
+        <field name="model_id" ref="model_cctv_table"/>
+        <field name="state">code</field>
+        <field name="code">model.cron_table_alerts()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">minutes</field>
+        <field name="numbercall">-1</field>
+    </record>
+    <record id="cron_cctv_event_clips" model="ir.cron">
+        <field name="name">CCTV Vision: record event video clips</field>
+        <field name="model_id" ref="model_cctv_event_clip_job"/>
+        <field name="state">code</field>
+        <field name="code">model.cron_record_clips()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">minutes</field>
+        <field name="numbercall">-1</field>
+    </record>
+    <record id="cron_cctv_event_clips_gc" model="ir.cron">
+        <field name="name">CCTV Vision: purge old clip jobs</field>
+        <field name="model_id" ref="model_cctv_event_clip_job"/>
+        <field name="state">code</field>
+        <field name="code">model._gc_old()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+        <field name="numbercall">-1</field>
+    </record>
+</odoo>

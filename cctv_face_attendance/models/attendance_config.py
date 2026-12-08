@@ -24,6 +24,12 @@ DEFAULTS = {
     'log_ignored': (False, bool),
     'alert_unknown': (False, bool),
     'skip_employee_photo': (False, bool),
+    'late_per_absent': (3, int),            # payroll: every N late arrivals count as 1 deduction day (0 = off)
+    'early_per_absent': (0, int),           # payroll: every N early departures count as 1 deduction day (0 = off)
+    'overtime_min_minutes': (30, int),      # payroll: extra time below this is not overtime
+    'payroll_auto_sync': (True, bool),      # push figures into draft payslips automatically
+    'max_extra_photos': (15, int),          # extra reference photos per employee
+    'max_photo_mb': (8, int),               # per uploaded photo
     'disable_event_api': (False, bool),
     # --- enforced by the face service (sent to it in /config)
     'margin': (0.08, float),

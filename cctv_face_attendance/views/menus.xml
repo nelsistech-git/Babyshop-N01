@@ -10,6 +10,19 @@
     <menuitem id="menu_cctv_att_report" name="Attendance Report" parent="menu_cctv_face_attendance"
               action="action_cctv_face_attendance_report" sequence="3"
               groups="hr_attendance.group_hr_attendance_officer"/>
+    <menuitem id="menu_cctv_att_daily" name="Daily Attendance Report" parent="menu_cctv_face_attendance"
+              action="action_cctv_daily_attendance" sequence="3"
+              groups="hr_attendance.group_hr_attendance_officer"/>
+    <menuitem id="menu_cctv_att_face_upload" name="Upload Face Photos" parent="menu_cctv_face_attendance"
+              action="action_cctv_face_upload" sequence="4" groups="hr_attendance.group_hr_attendance_officer"/>
+    <menuitem id="menu_cctv_att_face_gallery" name="Face Photo Gallery" parent="menu_cctv_face_attendance"
+              action="action_cctv_face_image" sequence="5" groups="hr_attendance.group_hr_attendance_officer"/>
+    <menuitem id="menu_cctv_att_payroll" name="Attendance for Payroll" parent="menu_cctv_face_attendance" sequence="6"
+              action="action_cctv_payroll_attendance" groups="hr_attendance.group_hr_attendance_officer"/>
+    <menuitem id="menu_cctv_att_payroll_generate" name="Generate for a Period" parent="menu_cctv_face_attendance" sequence="7"
+              action="action_cctv_payroll_attendance_generate" groups="hr_attendance.group_hr_attendance_manager"/>
+    <menuitem id="menu_cctv_att_payroll_sync" name="Send to Draft Payslips Now" parent="menu_cctv_face_attendance" sequence="8"
+              action="server_action_cctv_payroll_sync" groups="hr_attendance.group_hr_attendance_manager"/>
     <menuitem id="menu_cctv_att_cameras" name="Attendance Cameras" parent="menu_cctv_face_attendance"
               action="action_cctv_attendance_cameras" sequence="4"
               groups="cctv_management.group_cctv_read_only"/>

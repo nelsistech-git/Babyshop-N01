@@ -7,3 +7,4 @@ from . import hr_attendance_ext
 from . import cctv_attendance_punch
 from . import cctv_face_log_attendance
 from . import res_config_settings
+from . import payroll_attendance

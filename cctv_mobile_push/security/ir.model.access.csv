@@ -1,0 +1,2 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_cctv_mobile_device_manager,cctv.mobile.device manager,model_cctv_mobile_device,cctv_management.group_cctv_security_manager,1,1,1,1

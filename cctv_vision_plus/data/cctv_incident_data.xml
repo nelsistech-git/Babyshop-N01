@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="seq_cctv_incident" model="ir.sequence">
+        <field name="name">CCTV Incident</field>
+        <field name="code">cctv.incident</field>
+        <field name="prefix">INC/%(year)s/</field>
+        <field name="padding">5</field>
+    </record>
+    <record id="cron_cctv_incident_escalate" model="ir.cron">
+        <field name="name">CCTV: escalate unacknowledged critical incidents</field>
+        <field name="model_id" ref="model_cctv_incident"/>
+        <field name="state">code</field>
+        <field name="code">model.cron_escalate_unacknowledged()</field>
+        <field name="interval_number">2</field>
+        <field name="interval_type">minutes</field>
+        <field name="numbercall">-1</field>
+    </record>
+</odoo>

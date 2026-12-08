@@ -36,6 +36,14 @@
                         <div class="row mt8"><label for="cctv_att_require_consent" class="col-lg-5"/><field name="cctv_att_require_consent"/></div>
                         <div class="row"><label for="cctv_att_snapshot_retention_days" class="col-lg-5"/><field name="cctv_att_snapshot_retention_days"/></div>
                         <div class="row"><label for="cctv_att_skip_employee_photo" class="col-lg-5"/><field name="cctv_att_skip_employee_photo"/></div>
+                        <div class="row"><label for="cctv_att_max_extra_photos" class="col-lg-5"/><field name="cctv_att_max_extra_photos"/></div>
+                        <div class="row"><label for="cctv_att_max_photo_mb" class="col-lg-5"/><field name="cctv_att_max_photo_mb"/></div>
+                    </setting>
+                    <setting string="Payroll" help="Figures for payroll are built from attendances (face and manual). Draft payslips receive them automatically when a payroll with hr.payslip is installed.">
+                        <div class="row mt8"><label for="cctv_att_payroll_auto_sync" class="col-lg-5"/><field name="cctv_att_payroll_auto_sync"/></div>
+                        <div class="row"><label for="cctv_att_late_per_absent" class="col-lg-5"/><field name="cctv_att_late_per_absent"/></div>
+                        <div class="row"><label for="cctv_att_early_per_absent" class="col-lg-5"/><field name="cctv_att_early_per_absent"/></div>
+                        <div class="row"><label for="cctv_att_overtime_min_minutes" class="col-lg-5"/><field name="cctv_att_overtime_min_minutes"/></div>
                     </setting>
                     <setting string="Other" help="Faces reported by the existing AI service (/cctv/api/event) on attendance cameras can also drive attendance when several frames agree.">
                         <div class="row mt8"><label for="cctv_att_disable_event_api" class="col-lg-5"/><field name="cctv_att_disable_event_api"/></div>

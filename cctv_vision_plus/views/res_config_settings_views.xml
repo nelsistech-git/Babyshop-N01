@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_cctv_config_settings_vision" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.cctv.vision</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="cctv_management.view_cctv_config_settings"/>
+        <field name="arch" type="xml">
+            <xpath expr="//app[@name='cctv_management']" position="inside">
+                <block title="Vision AI" name="cctv_vision_block">
+                    <setting string="AI service (the program that analyses the cameras)" help="Install it once on a server that can reach the cameras. It reads every camera, switch and zone from this Odoo by itself.">
+                        <div class="text-muted">
+                            On the server: <code>sudo ./install.sh --odoo https://THIS_ODOO --db DATABASE --key API_KEY</code>
+                            (folder <code>cctv_ai_service</code> of the project; API key = the Smart CCTV API key above). Then <code>cctv-ai doctor</code>.
+                        </div>
+                    </setting>
+                    <setting string="Snapshots and video clips" help="Every flagged event gets a snapshot and a clip. Clips recorded by Odoo need ffmpeg on the Odoo server; a clip pushed by the AI service replaces them.">
+                        <div class="row"><label for="cctv_vp_auto_snapshot" class="col-lg-6"/><field name="cctv_vp_auto_snapshot"/></div>
+                        <div class="row"><label for="cctv_vp_auto_clip" class="col-lg-6"/><field name="cctv_vp_auto_clip"/></div>
+                        <div class="row"><label for="cctv_vp_clip_all_events" class="col-lg-6"/><field name="cctv_vp_clip_all_events"/></div>
+                        <div class="row"><label for="cctv_vp_clip_seconds" class="col-lg-6"/><field name="cctv_vp_clip_seconds"/></div>
+                        <div class="row"><label for="cctv_vp_clip_gap" class="col-lg-6"/><field name="cctv_vp_clip_gap"/></div>
+                        <div class="row"><label for="cctv_vp_clip_parallel" class="col-lg-6"/><field name="cctv_vp_clip_parallel"/></div>
+                    </setting>
+                    <setting string="Incidents" help="New high / critical incidents are assigned to the responder; critical ones nobody acknowledged are escalated to the Security Managers.">
+                        <div class="row"><label for="cctv_vp_incident_assignee" class="col-lg-6"/><field name="cctv_vp_incident_assignee"/></div>
+                        <div class="row"><label for="cctv_vp_escalate_minutes" class="col-lg-6"/><field name="cctv_vp_escalate_minutes"/></div>
+                        <div class="row"><label for="cctv_vp_incident_merge" class="col-lg-6"/><field name="cctv_vp_incident_merge"/></div>
+                    </setting>
+                    <setting string="Speed" help="Colour bands and the grace before a Speeding violation is created. The limit itself is set on each camera.">
+                        <div class="row"><label for="cctv_vp_speed_grace" class="col-lg-6"/><field name="cctv_vp_speed_grace"/></div>
+                        <div class="row"><label for="cctv_vp_speed_low" class="col-lg-6"/><field name="cctv_vp_speed_low"/></div>
+                        <div class="row"><label for="cctv_vp_speed_high" class="col-lg-6"/><field name="cctv_vp_speed_high"/></div>
+                    </setting>
+                    <setting string="Restaurant tables and desks" help="When a table or desk situation becomes an alert or an event.">
+                        <div class="row"><label for="cctv_vp_table_clean" class="col-lg-6"/><field name="cctv_vp_table_clean"/></div>
+                        <div class="row"><label for="cctv_vp_table_stay" class="col-lg-6"/><field name="cctv_vp_table_stay"/></div>
+                        <div class="row"><label for="cctv_vp_desk_absent" class="col-lg-6"/><field name="cctv_vp_desk_absent"/></div>
+                        <div class="row"><label for="cctv_vp_desk_phone" class="col-lg-6"/><field name="cctv_vp_desk_phone"/></div>
+                        <div class="row"><label for="cctv_vp_desk_idle" class="col-lg-6"/><field name="cctv_vp_desk_idle"/></div>
+                    </setting>
+                    <setting string="Containers and parking" help="">
+                        <div class="row"><label for="cctv_vp_container_dedupe" class="col-lg-6"/><field name="cctv_vp_container_dedupe"/></div>
+                        <div class="row"><label for="cctv_vp_parking_full" class="col-lg-6"/><field name="cctv_vp_parking_full"/></div>
+                    </setting>
+                </block>
+            </xpath>
+        </field>
+    </record>
+</odoo>

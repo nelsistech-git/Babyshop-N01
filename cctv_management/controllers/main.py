@@ -5,6 +5,7 @@ import logging
 
 from odoo import http, fields
 from odoo.http import request
+from odoo.addons.cctv_management.utils.net_safety import constant_time_eq
 
 _logger = logging.getLogger(__name__)
 
@@ -17,7 +18,7 @@ def _check_api_key():
     """
     expected = request.env['ir.config_parameter'].sudo().get_param('cctv_management.api_key')
     got = request.httprequest.headers.get('X-CCTV-API-KEY')
-    return bool(expected) and got == expected
+    return constant_time_eq(expected, got)
 
 
 class CctvApiController(http.Controller):

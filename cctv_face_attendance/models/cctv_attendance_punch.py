@@ -160,10 +160,12 @@ class CctvAttendancePunch(models.Model):
                     })
                     punch.write({'attendance_id': att.id, 'result': 'check_in'})
                 elif action == policy.CHECK_OUT:
+                    early, left_early = self._early_info(employee, when)
                     last.write({
                         'check_out': when, 'out_mode': 'cctv_face', 'cctv_out_camera_id': camera.id,
                         'cctv_out_confidence': punch.confidence, 'cctv_out_snapshot': punch.snapshot,
-                        'cctv_out_punch_id': punch.id})
+                        'cctv_out_punch_id': punch.id,
+                        'cctv_early_minutes': early, 'cctv_left_early': left_early})
                     punch.write({'attendance_id': last.id, 'result': 'check_out'})
         except (ValidationError, UserError) as exc:
             _logger.warning('Face attendance rejected by hr_attendance for %s: %s', employee.name, exc)
@@ -203,6 +205,28 @@ class CctvAttendancePunch(models.Model):
             return round(late, 1), late > (mon.grace_minutes or 0)
         except Exception:
             _logger.exception('Could not compute lateness for %s', employee.name)
+            return 0.0, False
+
+    @api.model
+    def _early_info(self, employee, when):
+        """(minutes before shift end, left_early) from the CCTV monitoring assignment; (0, False) if none."""
+        mon = self.env['cctv.employee.monitor'].sudo().search(
+            [('employee_id', '=', employee.id), ('monitoring_active', '=', True)], limit=1)
+        if not mon:
+            return 0.0, False
+        try:
+            local_day = pytz.utc.localize(when).astimezone(mon._get_tz()).date()
+            if not getattr(mon, 'work_' + local_day.strftime('%a').lower(), True):
+                return 0.0, False
+            start, end = mon._shift_window(local_day)
+            if when < start:                       # check-out of a previous night shift, not this day's shift
+                start, end = mon._shift_window(local_day - timedelta(days=1))
+            if not (start <= when < end):
+                return 0.0, False
+            early = (end - when).total_seconds() / 60.0
+            return round(early, 1), early > (mon.grace_minutes or 0)
+        except Exception:
+            _logger.exception('Could not compute early departure for %s', employee.name)
             return 0.0, False
 
     # ================================================================== HR review

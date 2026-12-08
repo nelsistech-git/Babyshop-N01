@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ===== upload wizard: pick many photos at once ===== -->
+    <record id="view_cctv_face_upload_form" model="ir.ui.view">
+        <field name="name">cctv.person.face.upload.form</field>
+        <field name="model">cctv.person.face.upload</field>
+        <field name="arch" type="xml">
+            <form>
+                <group>
+                    <group>
+                        <field name="employee_id" invisible="person_id" required="not person_id"/>
+                        <field name="person_id" invisible="not person_id" readonly="1"/>
+                        <field name="label" placeholder="office, with glasses, side angle..."/>
+                        <field name="first_is_main"/>
+                    </group>
+                    <group>
+                        <field name="existing_count" string="Extra photos now"/>
+                        <field name="max_photos" string="Limit"/>
+                        <field name="max_mb" string="Largest photo (MB)"/>
+                    </group>
+                </group>
+                <field name="attachment_ids" widget="many2many_binary" string="Photos"
+                       options="{'accepted_file_extensions': 'image/jpeg,image/png,image/webp'}"/>
+                <div class="text-muted">
+                    Select <b>several photos at once</b> (hold Ctrl / Shift, or select many in the phone gallery). One clear face per photo:
+                    straight, slightly left / right, with and without glasses, different light. The face service re-checks
+                    quality after the upload and shows the result in <i>Enrolment Status</i>. Duplicates and non-photos are skipped.
+                </div>
+                <footer>
+                    <button name="action_upload" type="object" string="Add Photos" class="btn-primary"/>
+                    <button special="cancel" string="Cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+    <record id="action_cctv_face_upload" model="ir.actions.act_window">
+        <field name="name">Upload face photos</field>
+        <field name="res_model">cctv.person.face.upload</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <!-- ===== photo gallery ===== -->
+    <record id="view_cctv_face_image_kanban" model="ir.ui.view">
+        <field name="name">cctv.person.face.image.kanban</field>
+        <field name="model">cctv.person.face.image</field>
+        <field name="arch" type="xml">
+            <kanban class="cctv-ui" default_order="sequence, id">
+                <field name="id"/>
+                <field name="active"/>
+                <field name="person_id"/>
+                <templates>
+                    <t t-name="kanban-box">
+                        <div t-attf-class="oe_kanban_global_click #{!record.active.raw_value ? 'opacity-50' : ''}">
+                            <img t-att-src="kanban_image('cctv.person.face.image', 'image', record.id.raw_value)" class="w-100" alt="face"
+                                 style="max-height:200px;object-fit:cover"/>
+                            <div class="p-2">
+                                <strong><field name="name"/></strong>
+                                <div class="text-muted"><field name="person_id"/></div>
+                            </div>
+                            <div class="p-2 pt-0">
+                                <a role="button" type="object" name="action_make_primary" class="btn btn-sm btn-outline-primary">Main photo</a>
+                                <a role="button" type="delete" class="btn btn-sm btn-outline-danger">Delete</a>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+    <record id="view_cctv_face_image_tree" model="ir.ui.view">
+        <field name="name">cctv.person.face.image.tree</field>
+        <field name="model">cctv.person.face.image</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="sequence" widget="handle"/>
+                <field name="image" widget="image" options="{'size': [48, 48]}"/>
+                <field name="name"/>
+                <field name="person_id"/>
+                <field name="filename" optional="hide"/>
+                <field name="active" widget="boolean_toggle"/>
+            </tree>
+        </field>
+    </record>
+    <record id="view_cctv_face_image_form" model="ir.ui.view">
+        <field name="name">cctv.person.face.image.form</field>
+        <field name="model">cctv.person.face.image</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_make_primary" type="object" string="Use as main photo" class="btn-secondary"/>
+                </header>
+                <sheet>
+                    <field name="image" widget="image" class="oe_avatar" options="{'size': [180, 180]}"/>
+                    <group>
+                        <field name="person_id"/>
+                        <field name="name"/>
+                        <field name="sequence"/>
+                        <field name="active"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="action_cctv_face_image" model="ir.actions.act_window">
+        <field name="name">Face Photo Gallery</field>
+        <field name="res_model">cctv.person.face.image</field>
+        <field name="view_mode">kanban,tree,form</field>
+        <field name="context">{'active_test': False}</field>
+    </record>
+
+    <!-- ===== employee form ===== -->
+    <record id="view_employee_form_cctv_face_photos" model="ir.ui.view">
+        <field name="name">hr.employee.form.cctv.face.photos</field>
+        <field name="model">hr.employee</field>
+        <field name="inherit_id" ref="hr.view_employee_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_open_face_gallery" type="object" class="oe_stat_button" icon="fa-th"
+                        groups="hr_attendance.group_hr_attendance_officer">
+                    <field name="cctv_photo_count" widget="statinfo" string="Face Photos"/>
+                </button>
+                <button name="action_upload_face_photos" type="object" class="oe_stat_button" icon="fa-upload"
+                        string="Upload Photos" groups="hr_attendance.group_hr_attendance_officer"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- ===== face database entry form ===== -->
+    <record id="view_cctv_person_form_face_photos" model="ir.ui.view">
+        <field name="name">cctv.person.form.face.photos</field>
+        <field name="model">cctv.person</field>
+        <field name="inherit_id" ref="view_cctv_person_form_attendance"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='face_image_ids']" position="before">
+                <div class="mb-2">
+                    <button name="action_upload_face_photos" type="object" string="Upload several photos" class="btn-primary"
+                            icon="fa-upload" invisible="not id"/>
+                    <button name="action_open_face_gallery" type="object" string="Gallery" class="btn-secondary" icon="fa-th"
+                            invisible="not id"/>
+                </div>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- bulk: pick several employees in the list and open the upload for the first one's entry is not possible, so one at a time -->
+</odoo>

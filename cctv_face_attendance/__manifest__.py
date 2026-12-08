@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'CCTV Face Attendance',
-    'version': '17.0.1.0.0',
+    'version': '17.0.1.3.0',
     'category': 'Human Resources/Attendances',
     'summary': 'Automatic HR attendance (check in / check out) from CCTV cameras you mark for face recognition',
     'description': """
@@ -9,6 +9,9 @@ CCTV Face Attendance for Odoo 17 Community
 ==========================================
 Bridge between Smart CCTV Management (cctv_management) and HR Attendances (hr_attendance).
 
+- Attendance -> payroll: monthly summaries (present, absent, leave, late, early, overtime, deduction days) pushed automatically into draft payslips of any payroll that has hr.payslip.
+- Upload SEVERAL face photos of an employee at once (employee form > Upload Photos), photo gallery, main-photo switch, duplicate / size / limit checks.
+- Late arrival AND early departure flags per day (from the Monitoring Assignment shift), working hours, daily report.
 - Mark any camera as an *attendance camera* and give it a role: Entry (check in),
   Exit (check out) or Single door (toggle).
 - The face-attendance service (Flask, see face_attendance_service) reads those cameras,
@@ -26,9 +29,12 @@ Bridge between Smart CCTV Management (cctv_management) and HR Attendances (hr_at
     'data': [
         'security/ir.model.access.csv',
         'data/cctv_attendance_data.xml',
+        'data/payroll_data.xml',
         'views/cctv_camera_views.xml',
         'views/cctv_person_views.xml',
         'views/hr_employee_views.xml',
+        'views/cctv_face_upload_views.xml',
+        'views/payroll_attendance_views.xml',
         'views/hr_attendance_views.xml',
         'views/cctv_attendance_punch_views.xml',
         'views/res_config_settings_views.xml',

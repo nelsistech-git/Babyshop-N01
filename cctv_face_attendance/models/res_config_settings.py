@@ -33,6 +33,12 @@ class ResConfigSettings(models.TransientModel):
     cctv_att_log_ignored = _f('log_ignored', fields.Boolean, 'Also log ignored sightings')
     cctv_att_alert_unknown = _f('alert_unknown', fields.Boolean, 'Alert on unknown faces')
     cctv_att_skip_employee_photo = _f('skip_employee_photo', fields.Boolean, 'Do not use the employee profile photo')
+    cctv_att_late_per_absent = _f('late_per_absent', fields.Integer, 'Late arrivals that equal 1 deduction day (0 = off)')
+    cctv_att_early_per_absent = _f('early_per_absent', fields.Integer, 'Early departures that equal 1 deduction day (0 = off)')
+    cctv_att_overtime_min_minutes = _f('overtime_min_minutes', fields.Integer, 'Overtime starts after (minutes beyond shift)')
+    cctv_att_payroll_auto_sync = _f('payroll_auto_sync', fields.Boolean, 'Push attendance figures into draft payslips automatically')
+    cctv_att_max_extra_photos = _f('max_extra_photos', fields.Integer, 'Extra photos allowed per employee')
+    cctv_att_max_photo_mb = _f('max_photo_mb', fields.Integer, 'Largest photo (MB)')
     cctv_att_disable_event_api = _f('disable_event_api', fields.Boolean, 'Ignore faces from the AI event API')
     cctv_att_readiness = fields.Text(string='Face attendance readiness', compute='_compute_cctv_att_readiness')
 

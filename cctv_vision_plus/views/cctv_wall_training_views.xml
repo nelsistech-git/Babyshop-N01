@@ -1,0 +1,362 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ============================ Wall display ============================ -->
+    <record id="view_cctv_wall_tree" model="ir.ui.view">
+        <field name="name">cctv.wall.display.tree</field>
+        <field name="model">cctv.wall.display</field>
+        <field name="arch" type="xml">
+            <tree class="cctv-ui">
+                <field name="name"/>
+                <field name="camera_count"/>
+                <field name="layout"/>
+                <field name="fullscreen_on_alert"/>
+                <field name="link" widget="CopyClipboardChar" optional="show"/>
+                <field name="active" widget="boolean_toggle"/>
+            </tree>
+        </field>
+    </record>
+    <record id="view_cctv_wall_form" model="ir.ui.view">
+        <field name="name">cctv.wall.display.form</field>
+        <field name="model">cctv.wall.display</field>
+        <field name="arch" type="xml">
+            <form class="cctv-ui">
+                <header>
+                    <button name="action_open" type="object" string="Open Monitor" class="btn-primary" icon="fa-tv"/>
+                    <button name="action_regenerate_token" type="object" string="New Link"
+                            confirm="The old link stops working immediately. Continue?" icon="fa-refresh"/>
+                </header>
+                <sheet>
+                    <div class="oe_title"><h1><field name="name" placeholder="Control room TV"/></h1></div>
+                    <group>
+                        <group string="Monitor link">
+                            <field name="link" widget="CopyClipboardChar" readonly="1"/>
+                            <div colspan="2" class="text-muted">
+                                Open this link on the monitor / TV browser (press <b>Full screen</b>, or start Chrome with
+                                <code>--kiosk</code>). No login is needed, so treat the link like a password.
+                            </div>
+                        </group>
+                        <group string="Cameras shown (all in one grid)">
+                            <field name="group_id"/>
+                            <field name="camera_ids" widget="many2many_tags"/>
+                            <field name="office_id"/>
+                            <field name="only_flagged_events"/>
+                            <field name="camera_count"/>
+                        </group>
+                        <group string="Screen layout (master screen)">
+                            <field name="layout" widget="radio"/>
+                            <field name="show_identities" invisible="layout != 'panel'"/>
+                            <field name="panel_events" invisible="layout != 'panel'"/>
+                            <div colspan="2" class="text-muted" invisible="layout != 'panel'">
+                                Every camera is shown on ONE screen with its AI details beside it: AI state, people / vehicle
+                                counts, recognised names, number plates, latest events, today's totals, footfall and queue.
+                                Click a camera name on the monitor to enlarge it; click again (or press Esc) to go back.
+                            </div>
+                        </group>
+                        <group string="When AI shows a red mark">
+                            <field name="fullscreen_on_alert"/>
+                            <field name="alert_hold_seconds" invisible="not fullscreen_on_alert"/>
+                            <field name="sound"/>
+                            <field name="show_overlay"/>
+                            <field name="active"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="action_cctv_wall" model="ir.actions.act_window">
+        <field name="name">Wall Monitors</field>
+        <field name="res_model">cctv.wall.display</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <!-- ============================ Event: labels, gallery, report ============================ -->
+    <record id="view_cctv_event_form_training" model="ir.ui.view">
+        <field name="name">cctv.event.form.training</field>
+        <field name="model">cctv.event</field>
+        <field name="inherit_id" ref="cctv_management.view_cctv_event_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='bounding_box']/parent::group" position="before">
+                <group string="AI Training (teach the AI)">
+                    <field name="mark" widget="badge" decoration-success="mark == 'green'" decoration-danger="mark == 'red'"/>
+                    <field name="training_label"/>
+                    <field name="training_note"/>
+                    <div colspan="2">
+                        <button name="action_label_correct" type="object" string="Detection is correct" class="btn-success"
+                                icon="fa-thumbs-up"/>
+                        <button name="action_label_false" type="object" string="False alarm" class="btn-danger" icon="fa-thumbs-down"/>
+                    </div>
+                </group>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_cctv_event_gallery" model="ir.ui.view">
+        <field name="name">cctv.event.kanban.gallery</field>
+        <field name="model">cctv.event</field>
+        <field name="arch" type="xml">
+            <kanban class="cctv-ui" create="0" default_order="event_time desc">
+                <field name="id"/>
+                <field name="mark"/>
+                <field name="has_clip"/>
+                <field name="camera_id"/>
+                <field name="event_time"/>
+                <field name="detection_type"/>
+                <field name="behavior_type"/>
+                <field name="training_label"/>
+                <templates>
+                    <t t-name="kanban-box">
+                        <div t-attf-class="oe_kanban_global_click #{record.mark.raw_value == 'red' ? 'border border-danger border-2' : 'border border-success'}">
+                            <img t-att-src="kanban_image('cctv.event', 'snapshot', record.id.raw_value)" class="w-100" alt="snapshot"
+                                 style="max-height:170px;object-fit:cover"/>
+                            <div class="p-2">
+                                <strong><field name="display_name"/></strong>
+                                <span t-if="record.has_clip.raw_value" class="float-end"><i class="fa fa-play-circle" title="Has video clip"/></span>
+                                <div class="text-muted"><field name="camera_id"/> · <field name="event_time"/></div>
+                                <div t-if="record.training_label.raw_value != 'unlabeled'" class="small"><field name="training_label"/></div>
+                            </div>
+                            <div class="p-2 pt-0" t-if="record.training_label.raw_value == 'unlabeled'">
+                                <a role="button" type="object" name="action_label_correct" class="btn btn-sm btn-outline-success">Correct</a>
+                                <a role="button" type="object" name="action_label_false" class="btn btn-sm btn-outline-danger">False alarm</a>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_cctv_event_tree_report" model="ir.ui.view">
+        <field name="name">cctv.event.tree.report</field>
+        <field name="model">cctv.event</field>
+        <field name="arch" type="xml">
+            <tree decoration-danger="mark == 'red'" class="cctv-ui" create="0">
+                <field name="snapshot" widget="image" options="{'size': [64, 40]}" string="Snapshot"/>
+                <field name="event_time"/>
+                <field name="camera_id"/>
+                <field name="detection_type"/>
+                <field name="behavior_type"/>
+                <field name="track_ref" optional="show"/>
+                <field name="mark" widget="badge" decoration-success="mark == 'green'" decoration-danger="mark == 'red'"/>
+                <field name="has_clip" string="Clip"/>
+                <field name="training_label" optional="show"/>
+                <button name="action_play_clip" type="object" icon="fa-play-circle" string="Play clip" invisible="not has_clip"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_cctv_event_pivot_report" model="ir.ui.view">
+        <field name="name">cctv.event.pivot.report</field>
+        <field name="model">cctv.event</field>
+        <field name="arch" type="xml">
+            <pivot string="Event &amp; Tracking Report">
+                <field name="camera_id" type="row"/>
+                <field name="behavior_type" type="col"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="view_cctv_event_graph_report" model="ir.ui.view">
+        <field name="name">cctv.event.graph.report</field>
+        <field name="model">cctv.event</field>
+        <field name="arch" type="xml">
+            <graph string="Events per day" type="bar" stacked="True">
+                <field name="event_time" interval="day"/>
+                <field name="mark"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="view_cctv_event_search_report" model="ir.ui.view">
+        <field name="name">cctv.event.search.report</field>
+        <field name="model">cctv.event</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="camera_id"/>
+                <field name="track_ref"/>
+                <field name="behavior_type"/>
+                <filter name="f_red" string="Red marks" domain="[('is_flagged', '=', True)]"/>
+                <filter name="f_green" string="Green (normal)" domain="[('is_flagged', '=', False)]"/>
+                <separator/>
+                <filter name="f_clip" string="With video clip" domain="[('has_clip', '=', True)]"/>
+                <filter name="f_noclip" string="Red but no clip" domain="[('is_flagged', '=', True), ('has_clip', '=', False)]"/>
+                <filter name="f_nosnap" string="No snapshot" domain="[('snapshot', '=', False)]"/>
+                <filter name="f_tracked" string="Tracked objects" domain="[('track_ref', '!=', False)]"/>
+                <separator/>
+                <filter name="f_unlabeled" string="Not reviewed (training)" domain="[('training_label', '=', 'unlabeled')]"/>
+                <filter name="f_correct" string="Correct" domain="[('training_label', '=', 'correct')]"/>
+                <filter name="f_false" string="False alarms" domain="[('training_label', '=', 'false_positive')]"/>
+                <filter name="f_today" string="Today"
+                        domain="[('event_time', '&gt;=', context_today().strftime('%Y-%m-%d 00:00:00'))]"/>
+                <group expand="0" string="Group By">
+                    <filter name="g_cam" string="Camera" context="{'group_by': 'camera_id'}"/>
+                    <filter name="g_beh" string="Behaviour" context="{'group_by': 'behavior_type'}"/>
+                    <filter name="g_det" string="AI type" context="{'group_by': 'detection_type'}"/>
+                    <filter name="g_track" string="Tracked object" context="{'group_by': 'track_ref'}"/>
+                    <filter name="g_day" string="Day" context="{'group_by': 'event_time:day'}"/>
+                    <filter name="g_mark" string="Green / Red" context="{'group_by': 'mark'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_cctv_event_report" model="ir.actions.act_window">
+        <field name="name">Event &amp; Tracking Report</field>
+        <field name="res_model">cctv.event</field>
+        <field name="view_mode">kanban,tree,pivot,graph,form</field>
+        <field name="view_ids" eval="[(5, 0, 0), (0, 0, {'view_mode': 'kanban', 'view_id': ref('view_cctv_event_gallery')}), (0, 0, {'view_mode': 'tree', 'view_id': ref('view_cctv_event_tree_report')}), (0, 0, {'view_mode': 'pivot', 'view_id': ref('view_cctv_event_pivot_report')}), (0, 0, {'view_mode': 'graph', 'view_id': ref('view_cctv_event_graph_report')}), (0, 0, {'view_mode': 'form'})]"/>
+        <field name="search_view_id" ref="view_cctv_event_search_report"/>
+        <field name="context">{'search_default_f_red': 1, 'search_default_f_today': 1}</field>
+    </record>
+    <record id="action_cctv_event_tracking" model="ir.actions.act_window">
+        <field name="name">Tracking Report</field>
+        <field name="res_model">cctv.event</field>
+        <field name="view_mode">tree,pivot,kanban,form</field>
+        <field name="view_ids" eval="[(5, 0, 0), (0, 0, {'view_mode': 'tree', 'view_id': ref('view_cctv_event_tree_report')}), (0, 0, {'view_mode': 'pivot', 'view_id': ref('view_cctv_event_pivot_report')}), (0, 0, {'view_mode': 'kanban', 'view_id': ref('view_cctv_event_gallery')}), (0, 0, {'view_mode': 'form'})]"/>
+        <field name="search_view_id" ref="view_cctv_event_search_report"/>
+        <field name="domain">[('track_ref', '!=', False)]</field>
+        <field name="context">{'search_default_g_track': 1, 'search_default_f_today': 1}</field>
+    </record>
+    <record id="action_cctv_training_events" model="ir.actions.act_window">
+        <field name="name">AI Training - review events</field>
+        <field name="res_model">cctv.event</field>
+        <field name="view_mode">kanban,tree,form</field>
+        <field name="view_ids" eval="[(5, 0, 0), (0, 0, {'view_mode': 'kanban', 'view_id': ref('view_cctv_event_gallery')}), (0, 0, {'view_mode': 'tree', 'view_id': ref('view_cctv_event_tree_report')}), (0, 0, {'view_mode': 'form'})]"/>
+        <field name="search_view_id" ref="view_cctv_event_search_report"/>
+        <field name="domain">[('snapshot', '!=', False)]</field>
+        <field name="context">{'search_default_f_unlabeled': 1, 'search_default_f_red': 1}</field>
+    </record>
+
+    <!-- bulk labelling from any event list -->
+    <record id="server_action_label_correct" model="ir.actions.server">
+        <field name="name">Mark as correct detection</field>
+        <field name="model_id" ref="cctv_management.model_cctv_event"/>
+        <field name="binding_model_id" ref="cctv_management.model_cctv_event"/>
+        <field name="binding_view_types">list</field>
+        <field name="state">code</field>
+        <field name="code">records.action_label_correct()</field>
+    </record>
+    <record id="server_action_label_false" model="ir.actions.server">
+        <field name="name">Mark as false alarm</field>
+        <field name="model_id" ref="cctv_management.model_cctv_event"/>
+        <field name="binding_model_id" ref="cctv_management.model_cctv_event"/>
+        <field name="binding_view_types">list</field>
+        <field name="state">code</field>
+        <field name="code">records.action_label_false()</field>
+    </record>
+
+    <!-- training export wizard -->
+    <record id="view_cctv_training_export_form" model="ir.ui.view">
+        <field name="name">cctv.training.export.form</field>
+        <field name="model">cctv.training.export</field>
+        <field name="arch" type="xml">
+            <form>
+                <group>
+                    <group>
+                        <field name="date_from"/>
+                        <field name="date_to"/>
+                        <field name="camera_ids" widget="many2many_tags"/>
+                    </group>
+                    <group>
+                        <field name="include_correct"/>
+                        <field name="include_false"/>
+                        <field name="include_unlabeled"/>
+                        <field name="max_images"/>
+                        <field name="event_count"/>
+                    </group>
+                </group>
+                <div class="text-muted">
+                    The zip has images per label and class, <code>labels.csv</code> and YOLO box files for the correct
+                    detections. False alarms are hard negatives for re-training. Snapshots may show faces or number plates:
+                    keep the dataset under your privacy policy.
+                </div>
+                <footer>
+                    <button name="action_export" type="object" string="Download Dataset (zip)" class="btn-primary"/>
+                    <button special="cancel" string="Close"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+    <record id="action_cctv_training_export" model="ir.actions.act_window">
+        <field name="name">Export Training Dataset</field>
+        <field name="res_model">cctv.training.export</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <!-- ============================ Camera form: AI events and tracking ============================ -->
+    <record id="view_cctv_camera_form_ai_tab" model="ir.ui.view">
+        <field name="name">cctv.camera.form.ai.tab</field>
+        <field name="model">cctv.camera</field>
+        <field name="inherit_id" ref="cctv_management.view_cctv_camera_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_view_red_events" type="object" class="oe_stat_button" icon="fa-exclamation-triangle">
+                    <field name="red_event_count" widget="statinfo" string="Red marks 7d"/>
+                </button>
+                <button name="action_view_clip_events" type="object" class="oe_stat_button" icon="fa-film">
+                    <field name="clip_event_count" widget="statinfo" string="Clips"/>
+                </button>
+                <button name="action_view_tracking" type="object" class="oe_stat_button" icon="fa-crosshairs">
+                    <field name="tracked_count" widget="statinfo" string="Tracked 24h"/>
+                </button>
+            </xpath>
+            <xpath expr="//sheet" position="inside">
+                <notebook>
+                    <page string="AI Events &amp; Tracking" name="ai_events" invisible="not id">
+                        <group>
+                            <field name="ai_capability_labels" string="AI running on this camera" readonly="1"/>
+                        </group>
+                        <field name="recent_event_ids" readonly="1" nolabel="1">
+                            <tree decoration-danger="mark == 'red'" create="0" delete="0">
+                                <field name="snapshot" widget="image" options="{'size': [64, 40]}" string="Snapshot"/>
+                                <field name="event_time"/>
+                                <field name="detection_type"/>
+                                <field name="behavior_type"/>
+                                <field name="track_ref" optional="show"/>
+                                <field name="mark" widget="badge" decoration-success="mark == 'green'" decoration-danger="mark == 'red'"/>
+                                <field name="has_clip" string="Clip"/>
+                                <button name="action_play_clip" type="object" icon="fa-play-circle" string="Play clip" invisible="not has_clip"/>
+                            </tree>
+                        </field>
+                    </page>
+                </notebook>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- vehicle log: events with snapshot / clip -->
+    <record id="view_cctv_vehicle_log_form_events" model="ir.ui.view">
+        <field name="name">cctv.vehicle.log.form.events</field>
+        <field name="model">cctv.vehicle.log</field>
+        <field name="inherit_id" ref="cctv_management.view_cctv_vehicle_log_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet" position="inside">
+                <group string="AI events (snapshot and clip)">
+                    <field name="event_ids" nolabel="1" readonly="1">
+                        <tree create="0" delete="0">
+                            <field name="snapshot" widget="image" options="{'size': [64, 40]}" string="Snapshot"/>
+                            <field name="event_time"/>
+                            <field name="behavior_type"/>
+                            <field name="has_clip" string="Clip"/>
+                            <button name="action_play_clip" type="object" icon="fa-play-circle" string="Play clip" title="Play clip" invisible="not has_clip"/>
+                        </tree>
+                    </field>
+                </group>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- ============================ Menus ============================ -->
+    <menuitem id="menu_cctv_wall" name="Wall Monitors" parent="cctv_management.menu_cctv_root" sequence="3"
+              action="action_cctv_wall"/>
+    <menuitem id="menu_cctv_event_report" name="Event &amp; Tracking Report" parent="cctv_management.menu_cctv_root" sequence="8"
+              action="action_cctv_event_report"/>
+    <menuitem id="menu_cctv_event_tracking" name="Tracking Report" parent="menu_cctv_vision" sequence="20"
+              action="action_cctv_event_tracking"/>
+    <menuitem id="menu_cctv_training" name="AI Training" parent="cctv_management.menu_cctv_root" sequence="9"/>
+    <menuitem id="menu_cctv_training_review" name="Review Events" parent="menu_cctv_training" sequence="1"
+              action="action_cctv_training_events"/>
+    <menuitem id="menu_cctv_training_export" name="Export Dataset" parent="menu_cctv_training" sequence="2"
+              action="action_cctv_training_export"/>
+</odoo>

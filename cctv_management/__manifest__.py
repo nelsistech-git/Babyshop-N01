@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'Smart CCTV Management',
-    'version': '17.0.4.6.0',
+    'version': '17.0.4.7.0',
     'category': 'Operations/Security',
     'summary': 'Multi-site/multi-showroom CCTV monitoring, AI event intake, people counting, heatmaps, '
                'queue & theft detection, POS sync, incidents, employee monitoring, violations/fines',

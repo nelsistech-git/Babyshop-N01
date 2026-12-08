@@ -19,6 +19,8 @@
                         <field name="cctv_out_confidence"/>
                         <field name="cctv_out_snapshot" widget="image" options="{'size': [128, 128]}"/>
                         <field name="cctv_auto_closed"/>
+                        <field name="cctv_early_minutes"/>
+                        <field name="cctv_left_early"/>
                     </group>
                 </group>
             </xpath>
@@ -33,6 +35,7 @@
             <xpath expr="//search" position="inside">
                 <filter name="cctv_face" string="Face (CCTV)" domain="['|', ('in_mode', '=', 'cctv_face'), ('out_mode', '=', 'cctv_face')]"/>
                 <filter name="cctv_late" string="Late (CCTV)" domain="[('cctv_is_late', '=', True)]"/>
+                <filter name="cctv_early" string="Left Early (CCTV)" domain="[('cctv_left_early', '=', True)]"/>
                 <filter name="cctv_auto_closed" string="Closed Automatically" domain="[('cctv_auto_closed', '=', True)]"/>
             </xpath>
         </field>
@@ -48,6 +51,7 @@
                 <field name="worked_hours" type="measure"/>
                 <field name="overtime_hours" type="measure"/>
                 <field name="cctv_late_minutes" type="measure"/>
+                <field name="cctv_early_minutes" type="measure"/>
             </pivot>
         </field>
     </record>
@@ -57,6 +61,33 @@
         <field name="res_model">hr.attendance</field>
         <field name="view_mode">pivot,tree,form</field>
         <field name="view_ids" eval="[(5, 0, 0), (0, 0, {'view_mode': 'pivot', 'view_id': ref('hr_attendance_view_pivot_cctv_face')}), (0, 0, {'view_mode': 'tree'}), (0, 0, {'view_mode': 'form'})]"/>
+        <field name="context">{'search_default_cctv_face': 1}</field>
+    </record>
+
+    <!-- Daily attendance report: one line per employee per day with hours, late and early -->
+    <record id="hr_attendance_view_tree_cctv_daily" model="ir.ui.view">
+        <field name="name">hr.attendance.tree.cctv.daily</field>
+        <field name="model">hr.attendance</field>
+        <field name="arch" type="xml">
+            <tree decoration-danger="cctv_is_late or cctv_left_early" create="0" delete="0">
+                <field name="employee_id"/>
+                <field name="check_in"/>
+                <field name="check_out"/>
+                <field name="worked_hours" widget="float_time" sum="Total hours"/>
+                <field name="cctv_late_minutes" sum="Late (min)"/>
+                <field name="cctv_is_late" optional="show"/>
+                <field name="cctv_early_minutes" sum="Early (min)"/>
+                <field name="cctv_left_early" optional="show"/>
+                <field name="cctv_in_camera_id" optional="hide"/>
+                <field name="cctv_out_camera_id" optional="hide"/>
+            </tree>
+        </field>
+    </record>
+    <record id="action_cctv_daily_attendance" model="ir.actions.act_window">
+        <field name="name">Daily Attendance Report</field>
+        <field name="res_model">hr.attendance</field>
+        <field name="view_mode">tree,pivot,form</field>
+        <field name="view_ids" eval="[(5, 0, 0), (0, 0, {'view_mode': 'tree', 'view_id': ref('hr_attendance_view_tree_cctv_daily')}), (0, 0, {'view_mode': 'pivot', 'view_id': ref('hr_attendance_view_pivot_cctv_face')}), (0, 0, {'view_mode': 'form'})]"/>
         <field name="context">{'search_default_cctv_face': 1}</field>
     </record>
 </odoo>

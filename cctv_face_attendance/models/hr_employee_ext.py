@@ -12,6 +12,7 @@ class HrEmployee(models.Model):
          ('low_quality', 'Photo too small / blurry'), ('multiple', 'Several faces in photo'),
          ('no_photo', 'No photo')], compute='_compute_cctv_enroll_state', string='Face Enrolment')
     cctv_punch_count = fields.Integer(compute='_compute_cctv_punch_count', string='Face Punches')
+    cctv_photo_count = fields.Integer(compute='_compute_cctv_photo_count', string='Face Photos')
 
     @api.depends('cctv_person_ids', 'cctv_person_ids.person_type')
     def _compute_cctv_person_id(self):
@@ -32,6 +33,22 @@ class HrEmployee(models.Model):
                 counts[emp.id] = n
         for emp in self:
             emp.cctv_punch_count = counts.get(emp.id, 0)
+
+    @api.depends('cctv_person_ids.attendance_photo_count')
+    def _compute_cctv_photo_count(self):
+        for emp in self:
+            emp.cctv_photo_count = emp.cctv_person_id.attendance_photo_count if emp.cctv_person_id else 0
+
+    def action_upload_face_photos(self):
+        """Pick many photos at once; the face entry is created automatically when the employee has none."""
+        self.ensure_one()
+        return self.env['cctv.person.face.upload']._open(employee=self)
+
+    def action_open_face_gallery(self):
+        self.ensure_one()
+        if not self.cctv_person_id:
+            return self.action_upload_face_photos()
+        return self.cctv_person_id.action_open_face_gallery()
 
     def action_enroll_face(self):
         """Create the Face Database entry (type Employee) for each selected employee."""

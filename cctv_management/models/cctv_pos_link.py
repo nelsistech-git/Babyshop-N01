@@ -34,7 +34,6 @@ class CctvPosLink(models.Model):
     # 2. currency_field প্যারামিটার স্পষ্টভাবে উল্লেখ করুন
     amount_total = fields.Float(
         related='pos_order_id.amount_total',
-        currency_field='currency_id',
         string='Total Amount',
         store=True,
         readonly=True
