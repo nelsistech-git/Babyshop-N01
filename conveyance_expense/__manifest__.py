@@ -5,7 +5,7 @@
     'description': 'Conveyance lines inside Expense form, Conveyance Sheet approval workflow, and Bulk Expense creation for multiple employees.',
     'author': 'Nelsis Tech',
     'category': 'Human Resources/Expenses',
-    'depends': ['hr_expense', 'account', 'payment_request_due_sync', 'custom_account_day_book'],
+    'depends': ['hr_expense', 'account', 'custom_account_day_book'],
     'data': [
         'security/security_groups.xml',
         'security/ir.model.access.csv',

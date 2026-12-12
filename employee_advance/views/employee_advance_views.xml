@@ -35,10 +35,7 @@
                             invisible="state != 'submitted'"/>
                     <button name="action_pay" string="Final Check and Post Entry" type="object"
                             class="btn-primary" groups="employee_advance.group_advance_accountant"
-                            invisible="state != 'approved' or requires_payment_request"/>
-                    <button name="action_create_payment_request" string="Send to Payment Request" type="object"
-                            class="btn-primary" groups="employee_advance.group_advance_accountant"
-                            invisible="state != 'approved' or not requires_payment_request or payment_request_id"/>
+                            invisible="state != 'approved'"/>
                     <button name="action_return" string="Return" type="object"
                             groups="employee_advance.group_advance_accountant"
                             invisible="state != 'approved'"/>
@@ -54,12 +51,6 @@
                     <field name="state" widget="statusbar" statusbar_visible="draft,submitted,approved,paid"/>
                 </header>
                 <sheet>
-                    <field name="requires_payment_request" invisible="1"/>
-                    <div class="alert alert-info" role="alert"
-                         invisible="not requires_payment_request or state != 'approved'">
-                        This advance is above the cash limit. It is paid from the bank account selected in a
-                        <b>Payment Request</b> (Payment Requests &gt; Due for Payment).
-                    </div>
                     <div class="oe_title">
                         <h1>
                             <field name="name"/>
@@ -94,9 +85,7 @@
                               groups="employee_advance.group_advance_accountant">
                             <group>
                                 <field name="cash_account_id" readonly="state != 'approved'"
-                                       invisible="requires_payment_request"
                                        options="{'no_create': True}"/>
-                                <field name="payment_request_id" invisible="not payment_request_id"/>
                                 <field name="payment_move_id"/>
                             </group>
                         </page>

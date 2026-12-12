@@ -77,14 +77,6 @@ class ConveyanceSheet(models.Model):
         string='Vendor Bills',
         compute='_compute_vendor_bill_count',
     )
-    payment_request_required = fields.Boolean(
-        string='Payment Request Required',
-        compute='_compute_payment_request_required',
-    )
-    due_item_ids = fields.One2many('payment.due.item', 'conveyance_sheet_id', string='Due Items')
-    payment_request_id = fields.Many2one(
-        'payment.request', string='Payment Request',
-        compute='_compute_payment_request_id')
     refuse_reason = fields.Char(string='Refuse Reason', tracking=True)
 
     amount_in_words = fields.Char(
@@ -101,25 +93,6 @@ class ConveyanceSheet(models.Model):
     def _compute_total_amount(self):
         for rec in self:
             rec.total_amount = sum(rec.line_ids.mapped('total_amount'))
-
-    def _payment_threshold(self):
-        icp = self.env['ir.config_parameter'].sudo()
-        value = icp.get_param('payment_request_due_sync.expense_min_amount')
-        try:
-            return float(value) if value else PAYMENT_REQUEST_THRESHOLD
-        except ValueError:
-            return PAYMENT_REQUEST_THRESHOLD
-
-    @api.depends('total_amount')
-    def _compute_payment_request_required(self):
-        threshold = self._payment_threshold()
-        for rec in self:
-            rec.payment_request_required = rec.total_amount > threshold
-
-    @api.depends('due_item_ids.request_id')
-    def _compute_payment_request_id(self):
-        for rec in self:
-            rec.payment_request_id = rec.sudo().due_item_ids.request_id[:1]
 
     def _compute_vendor_bill_count(self):
         for rec in self:
@@ -217,7 +190,7 @@ class ConveyanceSheet(models.Model):
                 or (employee._fields.get('address_home_id') and employee.address_home_id)
                 or (employee.user_id and employee.user_id.partner_id)
             )
-            use_payable = amount > rec._payment_threshold()
+            use_payable = amount > PAYMENT_REQUEST_THRESHOLD
             credit_label = _('Cash in Hand')
             if use_payable:
                 if not partner:
@@ -256,26 +229,6 @@ class ConveyanceSheet(models.Model):
             rec.state = 'posted'
             rec.message_post(body=_('Journal Entry posted: %s (Dr. %s Travel National / Cr. %s)') % (
                 move.name, DEBIT_ACCOUNT_CODE, credit_label))
-
-    def action_create_payment_request(self):
-        """Above the threshold (default BDT 5,000) the payment is made from the Payment Request
-        module: create a Draft Payment Request from this sheet's 'Due for Payment' row."""
-        self.ensure_one()
-        if not self.payment_request_required:
-            raise UserError(_('Payment request is only needed for amounts above %s BDT.')
-                            % '{:,.0f}'.format(self._payment_threshold()))
-        if self.state != 'posted':
-            raise UserError(_('Only posted sheets can be sent to a Payment Request.'))
-        Item = self.env['payment.due.item'].sudo()
-        Item._sync()
-        item = Item.search([('conveyance_sheet_id', '=', self.id)], limit=1)
-        if not item:
-            raise UserError(_('This sheet is not listed in "Due for Payment".'))
-        if item.state != 'pending':
-            raise UserError(_('This sheet is already in Payment Request %s.') % item.request_id.display_name)
-        action = item.action_create_payment_request()
-        self.message_post(body=_('Payment Request created. Payment will be made from the Payment Request module.'))
-        return action
 
     def action_refuse(self):
         for rec in self:

@@ -47,14 +47,10 @@
                         class="btn-success"
                         groups="conveyance_expense.group_conveyance_ceo"
                         invisible="state != 'ceo'"/>
-                    <button name="action_create_payment_request" string="Send to Payment Request" type="object"
-                        class="btn-primary"
-                        groups="conveyance_expense.group_conveyance_ceo"
-                        invisible="state != 'posted' or not payment_request_required or payment_request_id"/>
                     <button name="action_done" string="Mark as Done" type="object"
                         class="btn-success"
                         groups="conveyance_expense.group_conveyance_manager"
-                        invisible="state != 'posted' or payment_request_required"/>
+                        invisible="state != 'posted'"/>
                     <button name="action_refuse" string="Refuse" type="object"
                         class="btn-danger"
                         groups="conveyance_expense.group_conveyance_supervisor"
@@ -75,7 +71,6 @@
 
                 <sheet>
                     <field name="vendor_bill_count" invisible="1"/>
-                    <field name="payment_request_required" invisible="1"/>
 
                     <div class="oe_title">
                         <h1>
@@ -92,7 +87,6 @@
                             <field name="date_from"/>
                             <field name="date_to"/>
                             <field name="expense_id" readonly="1"/>
-                            <field name="payment_request_id" readonly="1" invisible="not payment_request_required"/>
                         </group>
                     </group>
 

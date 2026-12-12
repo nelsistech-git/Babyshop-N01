@@ -3,7 +3,7 @@
     'version': '17.0.3.8.0',
     'category': 'Human Resources/Expenses',
     'summary': 'Employee advance request: Supervisor check, Accounts final check and posting (inside Expenses app)',
-    'depends': ['hr_expense', 'account', 'mail', 'payment_request_due_sync'],
+    'depends': ['hr_expense', 'account', 'mail'],
     'data': [
         'security/security.xml',
         'security/ir.model.access.csv',

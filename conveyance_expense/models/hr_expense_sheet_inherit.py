@@ -56,21 +56,6 @@ class HrExpenseSheet(models.Model):
             vals = dict(vals, submission_date=fields.Date.context_today(self))
         return super().write(vals)
 
-    def action_create_payment_request(self):
-        """A report whose conveyance sheet already has its own Due-for-Payment row is not listed
-        under its own name: pick up that row instead of failing with 'not listed'."""
-        self.ensure_one()
-        Item = self.env['payment.due.item'].sudo()
-        Item._sync()
-        if not Item.search([('sheet_id', '=', self.id)], limit=1):
-            csheets = self.expense_line_ids.sudo().conveyance_sheet_ids
-            pending = Item.search([('source_type', '=', 'conveyance'),
-                                   ('conveyance_sheet_id', 'in', csheets.ids),
-                                   ('state', '=', 'pending')])
-            if pending:
-                return pending.action_create_payment_request()
-        return super().action_create_payment_request()
-
     # ------------------------------------------------------------------ Cash / Payable rule
     def _expense_cash_eligible(self):
         self.ensure_one()
@@ -122,7 +107,6 @@ class HrExpenseSheet(models.Model):
         if other:
             self._force_payable_account(moves)
             # above 5,000 -> straight into "Due for Payment" (Request for Payment)
-            self.env['payment.due.item'].sudo()._sync()
         if cash_sheets:
             moves |= cash_sheets._create_cash_moves()
             cash_sheets.activity_update()
