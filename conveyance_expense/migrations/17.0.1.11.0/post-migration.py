@@ -12,4 +12,5 @@ def migrate(cr, version):
         if sheet.state != 'draft' and not sheet.submission_date:
             vals['submission_date'] = sheet.create_date.date()
         sheet.write(vals)
-    env['payment.due.item']._sync()
+    if 'payment.due.item' in env:
+        env['payment.due.item']._sync()
