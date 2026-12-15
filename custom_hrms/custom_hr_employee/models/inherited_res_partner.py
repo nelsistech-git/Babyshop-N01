@@ -8,17 +8,7 @@ class InheritedResPartnerInheritHr(models.Model):
 
     is_employee = fields.Boolean(string='Is Employee?', default=False)
     employee_id = fields.Char(string='Employee ID')
-    followers_type = fields.Char(string='Followers Type')
-    product_details = fields.Char(string='Product Details')
-    fabric_type = fields.Selection([
-        ('kint', 'Knit'),
-        ('woven', 'Woven'),
-        ('both', 'Both'),
-    ],string='Fabric Type')
 
-    business_type = fields.Char(string='Business Type')
-
-    # hide_peppol_fields = fields.Boolean(string="Hide Peppol Fields")
 
 class InheritedResBank(models.Model):
     """ Customization of res.partner.bank model """
@@ -40,22 +30,3 @@ class InheritedResBank(models.Model):
 
         conditionList1 = [('acc_number', '=ilike', self.acc_number)]
         validator.check_duplicate_value(self, envObj, conditionList1, msg)
-
-class CrmLeadInherit(models.Model):
-    _inherit = 'crm.lead'
-
-    followers_type = fields.Char(
-        string='Followers Type',
-    )
-    product_details = fields.Char(
-        string='Product Details',
-    )
-    fabric_type = fields.Selection([
-        ('kint', 'Knit'),
-        ('woven', 'Woven'),
-        ('both', 'Both'),
-    ], string='Fabric Type',
-    )
-    business_type = fields.Char(
-        string='Business Type',
-    )

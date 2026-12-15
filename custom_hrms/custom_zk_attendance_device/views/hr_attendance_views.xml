@@ -23,7 +23,7 @@
 		        </field>
 		   </field>
 		</record>
-		
+
 		<record model="ir.ui.view" id="view_hr_attendance_kanban">
 		    <field name="name">hr.attendance.kanban</field>
         	<field name="model">hr.attendance</field>
@@ -70,7 +70,7 @@
                      <attribute name='create'>false</attribute>
                      <attribute name='delete'>false</attribute>
                 </xpath>
-		    	
+
                 <field name="employee_id" position="replace">
 		            <field name="employee_id" options="{'no_open':True,'no_create':1,'no_create_edit':1}" readonly="1"/>
 		        </field>
@@ -106,25 +106,25 @@
 		            <field name="manual_absent" readonly="1" optional="hide"/>
 		            <field name="act_overtime" readonly="1" widget='float_time'/>
 		            <field name="overtime" readonly="1" widget='float_time' optional="hide"/>
-		            
+
 		            <field name="policy_process" readonly="1" optional="hide"/>
 		            <field name="active" readonly="1" optional="hide"/>
 		            <field name="note" readonly="1" optional="hide"/>
 		        </field>
-                
+
 		    	<field name="employee_id" position="after">
 		            <!-- <field name="department_id"/> -->
 					<field name="emp_card_no" options="{'no_open':True,'no_create':1,'no_create_edit':1}"/>
 		            <field name="job_id" options="{'no_open':True,'no_create':1,'no_create_edit':1}"/>
 		            <field name="user_work_location_id" options="{'no_open':True,'no_create':1,'no_create_edit':1}" readonly="1" optional="hide"/>
 		        </field>
-		        
+
 		    	<!-- <field name="check_in" position="before">
 		            <field name="attendance_date" readonly="1"/>
 		            <field name="dayofweek"/>
 		            <field name="pl_sign_in_time" readonly="1" string="Planning IN"/>
 		        </field> -->
-		        
+
 		    	<!-- <field name="check_in" position="after">
 		            <field name="checkin_device_id" options="{'no_open':True,'no_create':1,'no_create_edit':1}" readonly="1"/>
 		        </field> -->
@@ -133,11 +133,11 @@
 		            <field name="manual_flag" readonly="1"/>
 		            <field name="manual_reason" readonly="1"/>
 		            <field name="active" readonly="1"/> -->
-		            <!-- <field name="activity_id"/> -->	
-		            
+		            <!-- <field name="activity_id"/> -->
+
 		            <field name="status" readonly="1"/>
 		        </field>
-		        
+
 		        <field name="worked_hours" position="after">
 		        	<field name="punch_count" readonly="1" optional="hide"/>
 					<button name="update_manual_reason_note" type="object" string="Edit"
@@ -152,9 +152,31 @@
 					<field name="worked_hours" string="Work Hours" widget="float_time"/>
 		        </field>
 
+                <field name="dayofweek" position="attributes">
+				    <attribute name="column_invisible">1</attribute>
+			    </field>
+			    <field name="act_late_in" position="attributes">
+				    <attribute name="column_invisible">1</attribute>
+			    </field>
+			    <field name="act_diff_time" position="attributes">
+				    <attribute name="column_invisible">1</attribute>
+			    </field>
+			    <field name="act_overtime" position="attributes">
+				    <attribute name="column_invisible">1</attribute>
+			    </field>
+			    <field name="status" position="attributes">
+				    <attribute name="column_invisible">1</attribute>
+			    </field>
+			    <field name="punch_count" position="attributes">
+				    <attribute name="column_invisible">1</attribute>
+			    </field>
+                <field name="overtime_hours" position="attributes">
+                    <attribute name="column_invisible">1</attribute>
+                </field>
+
 		   </field>
 		</record>
-		
+
 		<record id="hr_attendance.hr_attendance_action" model="ir.actions.act_window">
 			<field name="name">Attendances</field>
 			<field name="res_model">hr.attendance</field>

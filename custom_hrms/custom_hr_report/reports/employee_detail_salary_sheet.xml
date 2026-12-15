@@ -37,8 +37,8 @@
                                 border: 1px solid black;
                             }
                             td th{
-                                height: auto; 
-                                padding: 0;   
+                                height: auto;
+                                padding: 0;
                                 vertical-align: middle;
                             }
                         </style>

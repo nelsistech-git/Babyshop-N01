@@ -54,7 +54,7 @@
     <!-- Journal Entry action inherit -->
     <record id="action_move_journal_hr_payroll"
         model="ir.actions.act_window">
-        <field name="name">Office Management Cost</field>
+        <field name="name">Day Book</field>
         <field name="res_model">account.move</field>
         <field name="view_mode">tree,kanban,form,calendar</field>
         <field name="view_id" ref="account.view_move_tree" />
@@ -74,7 +74,7 @@
 
     <menuitem
         id="menu_hr_payroll_accounts_day_book"
-        name="Office Management Cost"
+        name="Day Book"
         action="action_move_journal_hr_payroll"
         parent="provident_fund.menu_hr_payroll_accounts_operation"
         sequence="2"

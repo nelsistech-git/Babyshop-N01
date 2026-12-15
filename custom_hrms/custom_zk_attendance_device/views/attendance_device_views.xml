@@ -111,6 +111,8 @@
 								<field name="oem_vendor" />
 								<field name="device_name" />
 								<field name="serialnumber" />
+								<field name="adms_enabled" />
+								<field name="adms_last_seen" invisible="not adms_enabled" />
 								<field name="platform" groups="base.group_no_one" />
 								<field name="firmware_version" />
 								<field name="work_code" groups="base.group_no_one" />

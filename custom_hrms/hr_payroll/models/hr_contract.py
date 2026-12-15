@@ -154,6 +154,7 @@ class HrContract(models.Model):
         da_value = 0
         travel_value = 0
         travel_on_basic_value = 0
+        travel_on_fixed = 0
         meal_value = 0
         medical_value = 0
         pf_value = 0
@@ -162,13 +163,15 @@ class HrContract(models.Model):
         
         medical_fixed_value = 0
         basic_gmv_value = 0
+        basic_gmmcv_value = 0
         hra_on_basic_value = 0
+        hra_on_cal = 0
         pf_on_basic_value =0
         medical_on_basic_value = 0
         food_on_basic_value = 0
         conveyance_value = 0
         attendance_fixed_bonus_value = 0
-        food_on_fixed_value = 0
+        food_on_fixed = 0
         attendance_fixed_tiffin_value = 0
 
         basic_row = self.env['hr.contract.particular.settings'].search([])
@@ -183,6 +186,8 @@ class HrContract(models.Model):
                 travel_value = rec.value
             elif rec.name == 'travel_on_basic' and (rec.value > 0 and rec.value <= 100):
                 travel_on_basic_value = rec.value
+            elif rec.name == 'travel_on_fixed' and (rec.value > 0):
+                travel_on_fixed = rec.value
             elif rec.name == 'meal' and (rec.value > 0 and rec.value <= 100):
                 meal_value = rec.value
             elif rec.name == 'medical' and (rec.value > 0 and rec.value <= 100):
@@ -197,16 +202,20 @@ class HrContract(models.Model):
                 medical_fixed_value = rec.value
             elif rec.name == 'basic_gmv' and rec.value > 0:
                 basic_gmv_value = rec.value
+            elif rec.name == 'basic_gmmcv' and rec.value > 0:
+                basic_gmmcv_value = rec.value
             elif rec.name == 'hra_on_basic' and (rec.value > 0 and rec.value <= 100):
                 hra_on_basic_value = rec.value
+            elif rec.name == 'hra_on_cal' and (rec.value > 0):
+                hra_on_cal = rec.value
             elif rec.name == 'medical_on_basic' and (rec.value > 0 and rec.value <= 100):
                 medical_on_basic_value = rec.value
             elif rec.name == 'pf_on_basic' and (rec.value > 0 and rec.value <= 100):
                 pf_on_basic_value = rec.value
             elif rec.name == 'food_on_basic' and (rec.value > 0 and rec.value <= 100):
                 food_on_basic_value = rec.value
-            elif rec.name == 'food_on_fixed' and (rec.value > 0 and rec.value <= 100):
-                food_on_fixed_value = rec.value
+            elif rec.name == 'food_on_fixed' and (rec.value > 0):
+                food_on_fixed = rec.value
             elif rec.name == 'attendance_fixed_bonus' and (rec.value > 0 and rec.value <= 100):
                 attendance_fixed_bonus_value = rec.value
             elif rec.name == 'attendance_fixed_tiffin' and (rec.value > 0 and rec.value <= 100):
@@ -236,14 +245,16 @@ class HrContract(models.Model):
             self.travel_allowance = round(self.gross_salary * (travel_value / 100), 2)
         elif travel_on_basic_value:
             self.travel_allowance = round(self.wage * (travel_on_basic_value / 100), 2)
+        elif travel_on_fixed:
+            self.travel_allowance = round(travel_on_fixed, 2)
 
         #----------meal
         if meal_value:
             self.meal_allowance = round(self.gross_salary * (meal_value / 100), 2)
         elif food_on_basic_value:
             self.meal_allowance = round(self.wage * (food_on_basic_value / 100), 2)
-        elif food_on_fixed_value:
-            self.meal_allowance = round(food_on_fixed_value, 2)
+        elif food_on_fixed:
+            self.meal_allowance = round(food_on_fixed, 2)
 
         # --------- Medical
         if medical_fixed_value:
@@ -252,6 +263,11 @@ class HrContract(models.Model):
             self.medical_allowance = round(self.gross_salary * (medical_value / 100), 2)
         elif medical_on_basic_value:
             self.medical_allowance = round(self.wage * (medical_on_basic_value / 100), 2)
+
+        if basic_gmmcv_value:
+            self.wage = round((self.gross_salary - self.medical_allowance - self.meal_allowance - self.travel_allowance) / basic_gmmcv_value, 0)
+        if hra_on_cal:
+            self.hra = round((self.gross_salary - self.medical_allowance - self.meal_allowance - self.travel_allowance - self.wage), 0)
 
         #--------------
         if pf_value:
@@ -279,6 +295,7 @@ class HrContract(models.Model):
         da_value = 0
         travel_value = 0
         travel_on_basic_value = 0
+        travel_on_fixed = 0
         meal_value = 0
         medical_value = 0
         pf_value = 0
@@ -287,13 +304,15 @@ class HrContract(models.Model):
 
         medical_fixed_value = 0
         basic_gmv_value = 0
+        basic_gmmcv_value = 0
         hra_on_basic_value = 0
+        hra_on_cal = 0
         pf_on_basic_value = 0
         medical_on_basic_value = 0
         food_on_basic_value = 0
         conveyance_value = 0
         attendance_fixed_bonus_value = 0
-        food_on_fixed_value = 0
+        food_on_fixed = 0
         attendance_fixed_tiffin_value = 0
 
         basic_row = self.env['hr.contract.particular.settings'].search([])
@@ -308,6 +327,8 @@ class HrContract(models.Model):
                 travel_value = rec.value
             elif rec.name == 'travel_on_basic' and (rec.value > 0 and rec.value <= 100):
                 travel_on_basic_value = rec.value
+            elif rec.name == 'travel_on_fixed' and (rec.value > 0):
+                travel_on_fixed = rec.value
             elif rec.name == 'meal' and (rec.value > 0 and rec.value <= 100):
                 meal_value = rec.value
             elif rec.name == 'medical' and (rec.value > 0 and rec.value <= 100):
@@ -322,8 +343,12 @@ class HrContract(models.Model):
                 medical_fixed_value = rec.value
             elif rec.name == 'basic_gmv' and rec.value > 0:
                 basic_gmv_value = rec.value
+            elif rec.name == 'basic_gmv' and rec.value > 0:
+                basic_gmmcv_value = rec.value
             elif rec.name == 'hra_on_basic' and (rec.value > 0 and rec.value <= 100):
                 hra_on_basic_value = rec.value
+            elif rec.name == 'hra_on_cal' and (rec.value > 0):
+                hra_on_cal = rec.value
             elif rec.name == 'medical_on_basic' and (rec.value > 0 and rec.value <= 100):
                 medical_on_basic_value = rec.value
             elif rec.name == 'pf_on_basic' and (rec.value > 0 and rec.value <= 100):
@@ -331,7 +356,7 @@ class HrContract(models.Model):
             elif rec.name == 'food_on_basic' and (rec.value > 0 and rec.value <= 100):
                 food_on_basic_value = rec.value
             elif rec.name == 'food_on_fixed' and (rec.value > 0 and rec.value <= 100):
-                food_on_fixed_value = rec.value
+                food_on_fixed = rec.value
             elif rec.name == 'attendance_fixed_bonus' and (rec.value > 0 and rec.value <= 100):
                 attendance_fixed_bonus_value = rec.value
             elif rec.name == 'attendance_fixed_tiffin' and (rec.value > 0 and rec.value <= 100):
@@ -360,14 +385,16 @@ class HrContract(models.Model):
             self.travel_allowance = round(self.gross_salary * (travel_value / 100), 2)
         elif travel_on_basic_value:
             self.travel_allowance = round(self.wage * (travel_on_basic_value / 100), 2)
+        elif travel_on_fixed:
+            self.travel_allowance = round(travel_on_fixed, 2)
 
         # ----------meal
         if meal_value:
             self.meal_allowance = round(self.gross_salary * (meal_value / 100), 2)
         elif food_on_basic_value:
             self.meal_allowance = round(self.wage * (food_on_basic_value / 100), 2)
-        elif food_on_fixed_value:
-            self.meal_allowance = round(food_on_fixed_value, 2)
+        elif food_on_fixed:
+            self.meal_allowance = round(food_on_fixed, 2)
 
         # --------- Medical
         if medical_fixed_value:
@@ -376,6 +403,12 @@ class HrContract(models.Model):
             self.medical_allowance = round(self.gross_salary * (medical_value / 100), 2)
         elif medical_on_basic_value:
             self.medical_allowance = round(self.wage * (medical_on_basic_value / 100), 2)
+
+        #-------------
+        if basic_gmmcv_value:
+            self.wage = round((self.gross_salary - self.medical_allowance - self.meal_allowance - self.travel_allowance) / basic_gmmcv_value, 0)
+        if hra_on_cal:
+            self.hra = round((self.gross_salary - self.medical_allowance - self.meal_allowance - self.travel_allowance - self.wage), 0)
 
         # --------------
         if pf_value:

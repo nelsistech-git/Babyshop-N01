@@ -1,6 +1,6 @@
 {
     'name': "Custom ZK Attendance Device",
-    'version': '1.0.0',
+    'version': '1.1.0',
     'category': 'Attendance',
     'summary': """Custom ZK Attendance Device for Odoo v17""",
     'description': """Custom ZK Attendance Device for Odoo v17""",

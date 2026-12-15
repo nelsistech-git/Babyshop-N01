@@ -25,8 +25,14 @@ class AttendanceSheetCheckInOutWizard(models.TransientModel):
         )
     )
     department_id = fields.Many2one('hr.department', string='Department')
+    job_id = fields.Many2one('hr.job', string='Designation')
+    id_card_no = fields.Char(string='Employee ID')
     employee_ids = fields.Many2many('hr.employee', string='Employees')
     location = fields.Char(string='Location')
+    shift = fields.Selection([
+        ('day', 'Day Shift'),
+        ('night', 'Night Shift'),
+    ], string='Shift')
 
     def action_download_excel(self):
         report_data = self._get_report_data()
@@ -43,19 +49,6 @@ class AttendanceSheetCheckInOutWizard(models.TransientModel):
         # ── Formats ──────────────────────────────────────────────
         fmt_title = workbook.add_format({
             'bold': True, 'font_size': 12, 'font_name': 'Arial'
-        })
-        fmt_company = workbook.add_format({
-            'bold': True, 'font_size': 18, 'font_name': 'Arial',
-            'align': 'center', 'valign': 'vcenter',           # ← center
-        })
-        fmt_address = workbook.add_format({
-            'font_size': 10, 'font_name': 'Arial',
-            'align': 'center', 'valign': 'vcenter',           # ← center
-            'text_wrap': True,
-        })
-        fmt_title_center = workbook.add_format({
-            'bold': True, 'font_size': 12, 'font_name': 'Arial',
-            'align': 'center',
         })
         fmt_header = workbook.add_format({
             'bold': True, 'bg_color': '#F0F0F0',
@@ -82,81 +75,46 @@ class AttendanceSheetCheckInOutWizard(models.TransientModel):
             'border': 1, 'align': 'center', 'font_name': 'Arial', 'font_size': 8
         })
 
-        # ── Company Info from Odoo (dynamic) ─────────────────────
-        company = self.env.company
-        COMPANY_NAME = company.name or ''
-        address_parts = []
-        if company.street:
-            address_parts.append(company.street)
-        if company.street2:
-            address_parts.append(company.street2)
-        if company.city:
-            address_parts.append(company.city)
-        if company.state_id:
-            address_parts.append(company.state_id.name)
-        if company.zip:
-            address_parts.append(company.zip)
-        if company.country_id:
-            address_parts.append(company.country_id.name)
-        COMPANY_ADDRESS = ', '.join(filter(None, address_parts))
-
-        n_dates = len(report_data['date_headers'])
-        last_col = 4 + n_dates - 1
-
-        # ── Company Logo — floating top-left ─────────────────────
-        if company.logo:
-            try:
-                logo_bytes = base64.b64decode(company.logo)
-                sheet.insert_image(
-                    0, 0, 'company_logo.png',
-                    {
-                        'image_data': io.BytesIO(logo_bytes),
-                        'x_scale': 0.50,
-                        'y_scale': 0.50,
-                        'x_offset': 6,
-                        'y_offset': 6,
-                        'object_position': 1,
-                    }
-                )
-            except Exception:
-                pass
-
-        # ── Company Name & Address — centered across ALL columns ──
-        sheet.merge_range(0, 0, 0, last_col, COMPANY_NAME, fmt_company)
-        sheet.merge_range(1, 0, 1, last_col, COMPANY_ADDRESS, fmt_address)
-        sheet.set_row(0, 36)   # Company name row height
-        sheet.set_row(1, 20)   # Address row height
-
-        # Empty row 2 for spacing
-        sheet.set_row(2, 12)
-
-        # ── Title rows — centered ─────────────────────────────────
-        sheet.merge_range(3, 0, 3, last_col, 'Attendance Report', fmt_title_center)
-        sheet.merge_range(4, 0, 4, last_col,
-                         'For the month of ' + self.date_from.strftime('%B - %Y'), fmt_title_center)
-        if self.location:
-            sheet.merge_range(5, 0, 5, last_col, self.location, fmt_title_center)
-            header_row = 7
-        else:
-            header_row = 6
-
         date_headers = report_data['date_headers']
         employees = report_data['employees']
+        n_dates = len(date_headers)
+        # Columns: SL, Employee ID, Employee Name, Department, Designation, IN/OUT label, then dates
+        last_col = 6 + n_dates - 1
+
+        # ── Title rows ────────────────────────────────────────────
+        sheet.merge_range(0, 0, 0, last_col, 'Attendance Report', fmt_title)
+        sheet.merge_range(1, 0, 1, last_col,
+                          'For the month of ' + self.date_from.strftime('%B - %Y'), fmt_title)
+
+        header_row = 2
+
+        if self.location:
+            sheet.merge_range(header_row, 0, header_row, last_col, self.location, fmt_title)
+            header_row += 1
+
+        if self.shift:
+            shift_label = dict(self._fields['shift'].selection).get(self.shift, '')
+            sheet.merge_range(header_row, 0, header_row, last_col, 'Shift: ' + shift_label, fmt_title)
+            header_row += 1
 
         # ── Column widths ─────────────────────────────────────────
         sheet.set_column(0, 0, 4)   # SL
-        sheet.set_column(1, 1, 20)  # Employee Name
-        sheet.set_column(2, 2, 15)  # Department
-        sheet.set_column(3, 3, 4)   # IN/OUT label
-        sheet.set_column(4, last_col, 9)  # date columns
+        sheet.set_column(1, 1, 10)  # Employee ID
+        sheet.set_column(2, 2, 20)  # Employee Name
+        sheet.set_column(3, 3, 15)  # Department
+        sheet.set_column(4, 4, 15)  # Designation
+        sheet.set_column(5, 5, 4)   # IN/OUT label
+        sheet.set_column(6, 6 + n_dates - 1, 9)  # date columns
 
         # ── Header row ────────────────────────────────────────────
         sheet.write(header_row, 0, 'SL', fmt_header)
-        sheet.write(header_row, 1, 'Employee Name', fmt_header)
-        sheet.write(header_row, 2, 'Department', fmt_header)
-        sheet.write(header_row, 3, '', fmt_header)
+        sheet.write(header_row, 1, 'Employee ID', fmt_header)
+        sheet.write(header_row, 2, 'Employee Name', fmt_header)
+        sheet.write(header_row, 3, 'Department', fmt_header)
+        sheet.write(header_row, 4, 'Designation', fmt_header)
+        sheet.write(header_row, 5, '', fmt_header)
         for col_idx, dh in enumerate(date_headers):
-            sheet.write(header_row, 4 + col_idx, dh, fmt_header)
+            sheet.write(header_row, 6 + col_idx, dh, fmt_header)
 
         # ── Data rows ─────────────────────────────────────────────
         current_row = header_row + 1
@@ -168,20 +126,28 @@ class AttendanceSheetCheckInOutWizard(models.TransientModel):
             )
             sheet.merge_range(
                 current_row, 1, current_row + 1, 1,
-                emp['name'], fmt_text
+                emp['id_card_no'], fmt_sl
             )
             sheet.merge_range(
                 current_row, 2, current_row + 1, 2,
+                emp['name'], fmt_text
+            )
+            sheet.merge_range(
+                current_row, 3, current_row + 1, 3,
                 emp['department'], fmt_text
             )
-            sheet.write(current_row, 3, 'IN', fmt_in)
+            sheet.merge_range(
+                current_row, 4, current_row + 1, 4,
+                emp['designation'], fmt_text
+            )
+            sheet.write(current_row, 5, 'IN', fmt_in)
             for col_idx, d in enumerate(emp['dates']):
-                sheet.write(current_row, 4 + col_idx, d['check_in'], fmt_cell)
+                sheet.write(current_row, 6 + col_idx, d['check_in'], fmt_cell)
 
             # OUT row
-            sheet.write(current_row + 1, 3, 'OUT', fmt_out)
+            sheet.write(current_row + 1, 5, 'OUT', fmt_out)
             for col_idx, d in enumerate(emp['dates']):
-                sheet.write(current_row + 1, 4 + col_idx, d['check_out'], fmt_cell)
+                sheet.write(current_row + 1, 6 + col_idx, d['check_out'], fmt_cell)
 
             current_row += 2
 
@@ -189,7 +155,7 @@ class AttendanceSheetCheckInOutWizard(models.TransientModel):
         output.seek(0)
         file_data = base64.b64encode(output.read()).decode('utf-8')
 
-        # ── Attachment তৈরি করে download দেওয়া ─────────────────────
+        # Create attachment and trigger download
         filename = 'Attendance_{}_{}.xlsx'.format(
             self.date_from.strftime('%Y%m%d'),
             self.date_to.strftime('%Y%m%d')
@@ -220,6 +186,10 @@ class AttendanceSheetCheckInOutWizard(models.TransientModel):
         domain = [('active', '=', True)]
         if self.department_id:
             domain.append(('department_id', '=', self.department_id.id))
+        if self.job_id:
+            domain.append(('job_id', '=', self.job_id.id))
+        if self.id_card_no:
+            domain.append(('id_card_no', 'ilike', self.id_card_no))
         if self.employee_ids:
             domain.append(('id', 'in', self.employee_ids.ids))
         employees = self.env['hr.employee'].search(domain, order='name asc')
@@ -230,6 +200,17 @@ class AttendanceSheetCheckInOutWizard(models.TransientModel):
             ('check_in', '<=', str(date_to) + ' 23:59:59'),
         ]
         attendances = self.env['hr.attendance'].search(att_domain)
+
+        # Time based shift filter (UTC+6 = BD time)
+        if self.shift:
+            filtered = []
+            for att in attendances:
+                local_hour = (att.check_in.hour + 6) % 24  # UTC to BD
+                if self.shift == 'day' and 7 <= local_hour < 20:
+                    filtered.append(att)
+                elif self.shift == 'night' and (local_hour >= 20 or local_hour < 7):
+                    filtered.append(att)
+            attendances = filtered
 
         att_map = {}
         for att in attendances:
@@ -245,8 +226,8 @@ class AttendanceSheetCheckInOutWizard(models.TransientModel):
             date_str = str(att_date)
             if date_str not in att_map[emp_id]:
                 att_map[emp_id][date_str] = {
-                    'check_in': check_in_local.strftime('%H:%M') if check_in_local else '',
-                    'check_out': check_out_local.strftime('%H:%M') if check_out_local else '',
+                    'check_in': check_in_local.strftime('%I:%M %p') if check_in_local else '',
+                    'check_out': check_out_local.strftime('%I:%M %p') if check_out_local else '',
                 }
 
         employee_data = []
@@ -262,8 +243,10 @@ class AttendanceSheetCheckInOutWizard(models.TransientModel):
                 })
             employee_data.append({
                 'sl': idx + 1,
+                'id_card_no': emp.id_card_no or '',
                 'name': emp.name,
                 'department': emp.department_id.name if emp.department_id else '',
+                'designation': emp.job_id.name if emp.job_id else '',
                 'dates': row_dates,
             })
 

@@ -10,6 +10,7 @@
                         <field name="date_from"/>
                         <field name="date_to"/>
                         <field name="location"/>
+                        <field name="shift"/>
                     </group>
                     <group>
                         <field name="department_id"/>

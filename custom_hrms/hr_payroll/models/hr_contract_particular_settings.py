@@ -13,10 +13,11 @@ class ContractParticularSettings(models.Model):
         return [
             ('basic', 'Basic(%) of Gross'),
             ('da', 'Dearness Allowance (%) of Gross'),
-            ('hra', 'HRA(%) of Gross'),
-            ('hra_on_basic', 'HRA(%) of Basic'),  # IMBD  #Halima
+            ('hra', 'House Rent(%) of Gross'),
+            ('hra_on_basic', 'House Rent(%) of Basic'),  # IMBD  #Halima
             ('travel', 'Conveyance(%) of Gross'),
             ('travel_on_basic', 'Conveyance(%) of Basic'),  # Halima
+            ('travel_on_fixed', 'Conveyance(Fixed)'),  # Halima
             ('meal', 'Meal(%) of Gross'),
             ('food_on_basic', 'Meal(%) of Basic'),  # IMBD #Halima
             ('food_on_fixed', 'Meal(Fixed)'),  # IMBD
@@ -24,6 +25,8 @@ class ContractParticularSettings(models.Model):
             ('medical_fixed', 'Medical (Fixed)'),  # IMBD, need to check execute first priority
             ('medical_on_basic', 'Medical(%) of Basic'),  # IMBD #Halima
             ('basic_gmv', 'Basic (Gross-Medical)/Value'),  # IMBD , need to check execute first priority
+            ('basic_gmmcv', 'Basic (Gross-Medical-Meal-Conveyance)/Value'),  # IMBD , need to check execute first priority
+            ('hra_on_cal', 'House Rent(Gross-Medical-Meal-Conveyance-Basic)'),  # IMBD  #Halima
             ('pf', 'PF(%) of Gross'),
             ('pf_on_basic', 'PF(%) of Basic'),  # IMBD
             # ('company_pf', 'Company PF Contribution(%) of PF'),

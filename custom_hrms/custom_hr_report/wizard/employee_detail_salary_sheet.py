@@ -44,8 +44,8 @@ class EmployeeDetailSalarySheetReportWizard(models.TransientModel):
     year = fields.Selection(get_years, string='Year', default=str(datetime.today().year))
     department_id = fields.Many2one('hr.department', string='Department')
     user_work_location_id = fields.Many2one('stock.location', string='Work/Job Location',
-                                       default=lambda self: self._get_work_loc(),
-                                       domain=lambda self: self._set_domain_work_loc())
+                                            default=lambda self: self._get_work_loc(),
+                                            domain=lambda self: self._set_domain_work_loc())
     employee_id = fields.Many2one('hr.employee', string='Employee')
     state = fields.Selection([
         ('draft', 'Draft'),
@@ -79,8 +79,8 @@ class EmployeeDetailSalarySheetReportWizard(models.TransientModel):
 
     # stamp = fields.Float(default=10.00, digits=(12, 2), string='Stamp')
 
-    category_ids = fields.Many2many('hr.employee.category', 'employee_detail_salary_employee_category_rel', 
-                'selected_id', 'category_id', string='Tags')
+    category_ids = fields.Many2many('hr.employee.category', 'employee_detail_salary_employee_category_rel',
+                                    'selected_id', 'category_id', string='Tags')
 
     sbu_unit_id = fields.Many2one('hr.sbu.unit', string='Office/Business Unit')
 
@@ -304,7 +304,7 @@ class EmployeeDetailSalarySheetReportWizard(models.TransientModel):
 
                 summary_sheet.write(summary_row, summary_col + 12, line['abs_day'], format6)
                 summary_total_abs_day = summary_total_abs_day + line['abs_day']
-                s_present_day = line['total_days']-line['leave']-line['holy_day']-line['abs_day']
+                s_present_day = line['total_days'] - line['leave'] - line['holy_day'] - line['abs_day']
 
                 summary_sheet.write(summary_row, summary_col + 13, s_present_day, format6)
                 summary_total_present_day = summary_total_present_day + s_present_day
@@ -317,7 +317,6 @@ class EmployeeDetailSalarySheetReportWizard(models.TransientModel):
                 summary_total_lwp_amt = summary_total_lwp_amt + line['lwp_amt']
 
                 summary_sheet.write(summary_row, summary_col + 17, line['ota_alw'], format6)
-
 
                 summary_sheet.write(summary_row, summary_col + 18, line['gross_salary'] - line['abs_amt'], format6)
                 summary_total_payable_salary = summary_total_payable_salary + line['gross_salary'] - line['abs_amt']
@@ -377,16 +376,19 @@ class EmployeeDetailSalarySheetReportWizard(models.TransientModel):
 
                 sheet.merge_range(0, 0, 0, 34, "{0}".format(data['form']['company_id'][1]), format0)
                 sheet.merge_range(1, 0, 2, 34,
-                                  "Employee Detail Salary Sheet Report (%s - %s)" % (data['start_date'], data['end_date']),
+                                  "Employee Detail Salary Sheet Report (%s - %s)" % (data['start_date'],
+                                                                                     data['end_date']),
                                   format0)
 
                 sheet.merge_range(3, 0, 3, 6, 'Work/Job Location: {0}'.format(line[line2][0]['emp_work_location']),
                                   format1)
                 sheet.merge_range(3, 7, 3, 13, 'Status: {0}'.format(data['state_name']), format2)
                 sheet.merge_range(3, 14, 3, 20, 'Department Name: {0}'.format(data['dept_name']), format2)
-                sheet.merge_range(3, 21, 3, 27, 'Office/Buisness Unit: {0}'.format(self.sbu_unit_id.display_name) if self.sbu_unit_id else "Office/Buisness Unit: All", format2)
-                sheet.merge_range(3, 28, 3, 34, 'Tags: {0}'.format(','.join(self.category_ids.mapped('display_name'))) if self.sbu_unit_id else "Tags: No Tags Selected", format3)
-
+                sheet.merge_range(3, 21, 3, 27, 'Office/Buisness Unit: {0}'.format(
+                    self.sbu_unit_id.display_name) if self.sbu_unit_id else "Office/Buisness Unit: All", format2)
+                sheet.merge_range(3, 28, 3, 34, 'Tags: {0}'.format(','.join(
+                    self.category_ids.mapped('display_name'))) if self.sbu_unit_id else "Tags: No Tags Selected",
+                                  format3)
 
                 sheet.merge_range(4, 0, 5, 0, 'Sl.', format2)
                 sheet.merge_range(4, 1, 4, 7, 'Employee Information', format2)
@@ -463,7 +465,8 @@ class EmployeeDetailSalarySheetReportWizard(models.TransientModel):
                     sheet.write(row, col + 0, sl_no, format5)
                     sheet.write(row, col + 1, line3['id_card_no'], format5)
                     sheet.write(row, col + 2, line3['employee_name'], format4)
-                    joining_date = datetime.strptime(str(line3['joining_date']), '%Y-%m-%d').strftime('%d-%b-%Y') if line3['joining_date'] else None
+                    joining_date = datetime.strptime(str(line3['joining_date']), '%Y-%m-%d').strftime('%d-%b-%Y') if \
+                    line3['joining_date'] else None
                     sheet.write(row, col + 3, joining_date, format5)
                     sheet.write(row, col + 4, line3['dept_name'], format4)
                     sheet.write(row, col + 5, line3['emp_designation'], format4)
@@ -501,7 +504,8 @@ class EmployeeDetailSalarySheetReportWizard(models.TransientModel):
                     sheet.write(row, col + 17, line3['no_overtime'], format5)
                     sheet.write(row, col + 18, line3['actual_late'], format5)
 
-                    p_present_day = line3['total_days']-line3['leave']-line3['holy_day']-line3['abs_day']-line3['leave_lwp']
+                    p_present_day = line3['total_days'] - line3['leave'] - line3['holy_day'] - line3['abs_day'] - line3[
+                        'leave_lwp']
                     sheet.write(row, col + 19, p_present_day, format5)
                     total_present_day = total_present_day + p_present_day
                     grand_total_present_day = grand_total_present_day + p_present_day
@@ -518,9 +522,12 @@ class EmployeeDetailSalarySheetReportWizard(models.TransientModel):
 
                     sheet.write(row, col + 23, round(line3['ota_alw'], 2), format6)
 
-                    sheet.write(row, col + 24, round(line3['gross_salary'] - line3['abs_amt'] - line3['lwp_amt'], 2), format6)
-                    total_payable_salary = total_payable_salary + (line3['gross_salary'] - line3['abs_amt'] - line3['lwp_amt'])
-                    grand_total_payable_salary = grand_total_payable_salary + (line3['gross_salary'] - line3['abs_amt'] - line3['lwp_amt'])
+                    sheet.write(row, col + 24, round(line3['gross_salary'] - line3['abs_amt'] - line3['lwp_amt'], 2),
+                                format6)
+                    total_payable_salary = total_payable_salary + (
+                                line3['gross_salary'] - line3['abs_amt'] - line3['lwp_amt'])
+                    grand_total_payable_salary = grand_total_payable_salary + (
+                                line3['gross_salary'] - line3['abs_amt'] - line3['lwp_amt'])
                     sheet.write(row, col + 25, round(line3['tds'], 2), format6)
                     total_tds = total_tds + line3['tds']
                     grand_total_tds = grand_total_tds + line3['tds']
@@ -644,7 +651,8 @@ class EmployeeDetailSalarySheetReportWizard(models.TransientModel):
             'target': 'self',
         }
 
-    def employee_detail_salary_sheet_report_sql(self, month, year, department_id, state, user_work_location_id, include_zero_less_payable, report_type, employee_id):
+    def employee_detail_salary_sheet_report_sql(self, month, year, department_id, state, user_work_location_id,
+                                                include_zero_less_payable, report_type, employee_id):
         # m = int(month)
         # y = int(year)
         # ndays = monthrange(y, m)[1]
@@ -669,13 +677,14 @@ class EmployeeDetailSalarySheetReportWizard(models.TransientModel):
         work_location_name = "All"
         emp_name = "All"
         tags_filter = ""
-        business_unit_filter = ""   
+        business_unit_filter = ""
         tag_filter_join = "LEFT"
 
         order_by = "tbl1.emp_name"
 
         # order_by check
-        order_by_flag = self.env['custom.common.settings'].search([('key', '=', 'hr_reports_order_by_employee_id')], limit=1)
+        order_by_flag = self.env['custom.common.settings'].search([('key', '=', 'hr_reports_order_by_employee_id')],
+                                                                  limit=1)
 
         if order_by_flag.value:
             order_by = "tbl1.emp_id_card"
@@ -708,15 +717,14 @@ class EmployeeDetailSalarySheetReportWizard(models.TransientModel):
 
         if self.category_ids:
             tag_filter_join = ""
-            if len(self.category_ids)>1:
-                tags_filter = "WHERE etag.id IN {0}".format(tuple(self.category_ids.ids)) 
+            if len(self.category_ids) > 1:
+                tags_filter = "WHERE etag.id IN {0}".format(tuple(self.category_ids.ids))
 
             else:
-                tags_filter = "WHERE etag.id = {0}".format(self.category_ids.ids[0])   
-
+                tags_filter = "WHERE etag.id = {0}".format(self.category_ids.ids[0])
 
         if self.sbu_unit_id:
-            business_unit_filter = "AND he.sbu_unit_id = {0}".format(self.sbu_unit_id.id)  
+            business_unit_filter = "AND he.sbu_unit_id = {0}".format(self.sbu_unit_id.id)
 
         data_sql = """
                     SELECT tbl1.emp_id, tbl1.emp_name AS employee_name, tbl1.emp_id_card AS id_card_no, tbl1.emp_joining_date AS joining_date, hd.name->>'en_US' AS dept_name,hj.name->>'en_US' AS emp_designation, COALESCE(tbl1.work_loc_id, 100000) AS work_loc_id, sl.name AS emp_work_location, tbl1.bank_ac,
@@ -754,14 +762,14 @@ class EmployeeDetailSalarySheetReportWizard(models.TransientModel):
                     FROM(
                         SELECT he.id AS emp_id, he.name AS emp_name, he.id_card_no AS emp_id_card, he.initial_employment_date AS emp_joining_date, he.department_id AS dept_id, he.job_id AS des_id, he.s_bank_account_no as bank_ac,
                         he.user_work_location_id AS work_loc_id, 
-                        
+
                         --COALESCE(ast.no_absence + ast.actual_late_count + ast.actual_diff_count + ast.no_join_resign_ded_count, 0) AS absent_day,
                         --ast.no_presence AS present_day,
                         --ast.no_of_days AS day_of_month,
                         --ast.no_join_resign_ded_count AS day_join_resign,
                         --ast.no_of_total_days AS day_of_range,
                         --COALESCE((ast.no_absence + ast.actual_late_count + ast.actual_diff_count + ast.no_join_resign_ded_count) * ast.per_day_salary, 0) AS ab_amt,
-                        
+
                         SUM(CASE WHEN hpl.code = 'BASIC' THEN COALESCE(hpl.amount, 0) ELSE 0 END) AS basic,
                         SUM(CASE WHEN hpl.code = 'HRA' THEN COALESCE(hpl.amount, 0) ELSE 0 END) AS house_rent,
                         SUM(CASE WHEN hpl.code = 'MEDICAL' THEN COALESCE(hpl.amount, 0) ELSE 0 END) AS medical_alw,
@@ -797,7 +805,7 @@ class EmployeeDetailSalarySheetReportWizard(models.TransientModel):
                         GROUP BY he.id, he.name, he.id_card_no, he.initial_employment_date, hp.department_id, hp.disbursement_type, hp.cash_amount, hp.bank_amount, he.s_bank_account_no, he.job_id, hp.user_work_location_id
                         --ast.no_absence, ast.no_presence, ast.no_of_days,ast.no_join_resign_ded_count,ast.no_of_total_days,ast.actual_diff_count,ast.actual_late_count, ast.per_day_salary
                         ) tbl1
-                        
+
                         LEFT JOIN (
                             --SELECT employee_id, 
                                 --    COALESCE((no_weekend+no_ph), 0) AS holy_day,
@@ -805,7 +813,7 @@ class EmployeeDetailSalarySheetReportWizard(models.TransientModel):
                                 --    COALESCE(no_lwp, 0) AS unpaid_leave_count
                                 --   FROM attendance_sheet
                                 --    WHERE state='done' AND DATE(date_to) BETWEEN '{0}' AND '{1}'
-                                
+
                                 SELECT employee_id,
                                     SUM(COALESCE(no_of_days, 0)) AS work_days,
                                     SUM(COALESCE(no_of_total_days, 0)) AS total_days,
@@ -830,9 +838,9 @@ class EmployeeDetailSalarySheetReportWizard(models.TransientModel):
                                     FROM attendance_sheet
                                     WHERE state='done' AND DATE(date_to) BETWEEN '{0}' AND '{1}'
                                 GROUP BY employee_id
-                                
+
                         ) tbl2 ON tbl2.employee_id = tbl1.emp_id    
-                        
+
                     LEFT JOIN hr_department hd ON hd.id = tbl1.dept_id
                     LEFT JOIN hr_job hj ON hj.id = tbl1.des_id
                     LEFT JOIN stock_location sl ON sl.id = tbl1.work_loc_id
@@ -840,11 +848,11 @@ class EmployeeDetailSalarySheetReportWizard(models.TransientModel):
                     -- ORDER BY tbl1.emp_id_card, tbl1.emp_name
                     ORDER BY {11}, tbl1.emp_name
                     """.format(start_date, end_date,
-                                state_filter, dept_filter2,
-                                work_loc_filter, include_non_zero_payable_filter,
-                                report_type_filter, emp_filter,
-                                business_unit_filter, tags_filter,
-                                tag_filter_join, order_by)
+                               state_filter, dept_filter2,
+                               work_loc_filter, include_non_zero_payable_filter,
+                               report_type_filter, emp_filter,
+                               business_unit_filter, tags_filter,
+                               tag_filter_join, order_by)
         self.env.cr.execute(data_sql)
         data_res = self.env.cr.dictfetchall()
 
@@ -903,7 +911,7 @@ class EmployeeDetailSalarySheetReportWizard(models.TransientModel):
                                 he.department_id AS dept_id,
                                 --COALESCE((ast.no_absence + ast.actual_late_count + ast.actual_diff_count + ast.no_join_resign_ded_count) * ast.per_day_salary, 0) AS ab_amt,
                                 --COALESCE(ast.no_lwp * ast.per_day_salary, 0) AS lwp_amt,
-                                
+
                                 SUM(CASE WHEN hpl.code = 'BASIC' THEN COALESCE(hpl.amount, 0) ELSE 0 END) AS basic,
                                 SUM(CASE WHEN hpl.code = 'HRA' THEN COALESCE(hpl.amount, 0) ELSE 0 END) AS house_rent,
                                 SUM(CASE WHEN hpl.code = 'MEDICAL' THEN COALESCE(hpl.amount, 0) ELSE 0 END) AS medical_alw,
@@ -920,7 +928,7 @@ class EmployeeDetailSalarySheetReportWizard(models.TransientModel):
                                 SUM(CASE WHEN hpl.code = 'LWP' THEN COALESCE((-1) * hpl.amount, 0) ELSE 0 END) AS lwp_ded,
                                 SUM(CASE WHEN hpl.code = 'ABSL' THEN COALESCE((-1) * hpl.amount, 0) ELSE 0 END) AS late_abs,
                                 hp.bank_amount AS bank_pay, hp.cash_amount AS cash_pay
-                                
+
                                 FROM hr_employee he
                                 --LEFT JOIN hr_contract hc ON hc.employee_id = he.id
                                 LEFT JOIN (SELECT * FROM attendance_sheet WHERE state='done' AND DATE(date_to) BETWEEN '{0}' AND '{1}') ast ON ast.employee_id = he.id
@@ -939,7 +947,7 @@ class EmployeeDetailSalarySheetReportWizard(models.TransientModel):
                                 GROUP BY he.id, hp.cash_amount, hp.bank_amount, hp.user_work_location_id
                                 --, ast.no_absence, ast.no_presence, ast.no_of_days,ast.no_join_resign_ded_count,ast.no_of_total_days,ast.actual_diff_count, ast.actual_late_count, ast.no_lwp, ast.per_day_salary
                                 ) tbl1
-                            
+
                             LEFT JOIN (
                                 --SELECT employee_id, 
                                 --    COALESCE((no_weekend+no_ph), 0) AS holy_day,
@@ -947,7 +955,7 @@ class EmployeeDetailSalarySheetReportWizard(models.TransientModel):
                                 --    COALESCE(no_lwp, 0) AS unpaid_leave_count
                                 --   FROM attendance_sheet
                                 --    WHERE state='done' AND DATE(date_to) BETWEEN '{0}' AND '{1}'
-                                
+
                                 SELECT employee_id,
                                     SUM(COALESCE(no_of_days, 0)) AS work_days,
                                     SUM(COALESCE(no_of_total_days, 0)) AS total_days,
@@ -969,21 +977,22 @@ class EmployeeDetailSalarySheetReportWizard(models.TransientModel):
                                     SUM(COALESCE(no_absence + actual_late_count + actual_diff_count + no_join_resign_ded_count, 0)) AS absent_day,
                                     SUM(COALESCE((no_absence + actual_late_count + actual_diff_count + no_join_resign_ded_count) * per_day_salary, 0)) AS ab_amt,
                                     SUM(COALESCE(no_lwp * per_day_salary, 0)) AS lwp_amt
-                                    
+
                                     FROM attendance_sheet
                                     WHERE state='done' AND DATE(date_to) BETWEEN '{0}' AND '{1}'
                                 GROUP BY employee_id
-                                
+
                             ) tbl2 ON tbl2.employee_id = tbl1.emp_id  
-                            
+
                             LEFT JOIN stock_location sl ON sl.id = tbl1.work_loc_id
                             {3}
                             GROUP BY sl.name, tbl1.work_loc_id
                             ORDER BY sl.name
                             """.format(start_date, end_date,
-                                        state_filter, dept_filter, 
-                                        work_loc_filter, include_non_zero_payable_filter, 
-                                        report_type_filter, emp_filter, business_unit_filter, tags_filter, tag_filter_join)
+                                       state_filter, dept_filter,
+                                       work_loc_filter, include_non_zero_payable_filter,
+                                       report_type_filter, emp_filter, business_unit_filter, tags_filter,
+                                       tag_filter_join)
         self.env.cr.execute(summary_data_sql)
         summary_data_res = self.env.cr.dictfetchall()
 
@@ -1000,13 +1009,13 @@ class EmployeeDetailSalarySheetReportWizard(models.TransientModel):
             'dept_name': dept_name,
             'emp_name': emp_name,
             'state_name': state_name,
-            'buisness_unit' : self.sbu_unit_id.display_name,
+            'buisness_unit': self.sbu_unit_id.display_name,
             'tag_names_list': ','.join(self.category_ids.mapped('display_name')),
         }
         return data
 
     def salary_details_sheet_report_sql_new(self, month, year, department_id, state, user_work_location_id,
-                                        include_zero_less_payable, report_type, employee_id):
+                                            include_zero_less_payable, report_type, employee_id):
 
         start_date = self.start_date
         end_date = self.end_date
@@ -1140,7 +1149,7 @@ class EmployeeDetailSalarySheetReportWizard(models.TransientModel):
                         SUM(CASE WHEN hpl.code = 'ARR' THEN COALESCE(hpl.amount, 0) ELSE 0 END) AS arr_alw,
                         SUM(CASE WHEN hpl.code in ('BONUS','FESTBONUS','SPBONUS') THEN COALESCE(hpl.amount, 0) ELSE 0 END) AS bonus_alw,
                         SUM(CASE WHEN hpl.code = 'GROSS' THEN COALESCE(hpl.amount, 0) ELSE 0 END) AS gross_sal,
-                        
+
                         SUM(CASE WHEN hpl.code = 'PF' THEN COALESCE((-1) * hpl.amount, 0) ELSE 0 END) AS pf_ded,
                         SUM(CASE WHEN hpl.code = 'TDS' THEN COALESCE((-1) * hpl.amount, 0) ELSE 0 END) AS tds_ded,
                         SUM(CASE WHEN hpl.code = 'SAR' THEN COALESCE((-1) * hpl.amount, 0) ELSE 0 END) AS adv_sal_ded,
@@ -1376,8 +1385,8 @@ class EmployeeDetailSalarySheetReportWizard(models.TransientModel):
             'dept_name': dept_name,
             'emp_name': emp_name,
             'state_name': state_name,
-            'buisness_unit' : self.sbu_unit_id.display_name,
+            'buisness_unit': self.sbu_unit_id.display_name,
             'tag_names_list': ','.join(self.category_ids.mapped('display_name')),
-            
+
         }
         return data

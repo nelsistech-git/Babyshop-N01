@@ -1,14 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <report
-            id="action_employee_transfer_report"
-            model="hr.transfer"
-            string="Employee Transfer Statement"
-            report_type="qweb-pdf"
-            name="hr_transfer.employee_transfer_report"
-            file="hr_transfer.employee_transfer_report"
-            print_report_name="'Employee Transfer Statement- %s' % (object.employee_id.name)"
-    />
+    <record id="action_employee_transfer_report" model="ir.actions.report">
+        <field name="name">Employee Transfer Statement</field>
+        <field name="model">hr.transfer</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">hr_transfer.employee_transfer_report</field>
+        <field name="report_file">hr_transfer.employee_transfer_report</field>
+        <field name="print_report_name">'Employee Transfer Statement- %s' % (object.employee_id.name)</field>
+        <field name="binding_model_id" ref="model_hr_transfer"/>
+        <field name="binding_type">report</field>
+    </record>
     <template id="employee_transfer_report">
         <t t-call="web.html_container">
             <t t-foreach="docs" t-as="o">

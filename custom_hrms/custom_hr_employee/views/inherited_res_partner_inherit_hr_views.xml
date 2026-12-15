@@ -9,13 +9,6 @@
                 <field name="is_employee"/>                
                 <field name="employee_id"/>
             </xpath>
-
-            <xpath expr="//field[@name='vat']" position="after">
-                    <field name="followers_type" />
-                    <field name="product_details"/>
-                    <field name="fabric_type"/>
-                    <field name="business_type"/>
-            </xpath>
         </field>
     </record>
     

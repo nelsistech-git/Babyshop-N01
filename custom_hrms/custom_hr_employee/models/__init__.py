@@ -24,4 +24,3 @@ from . import employee_iom
 from . import employee_training
 from . import hr_sbu_unit
 # from . import inherited_hr_employee_public
-from . import hr_employee_import_fix

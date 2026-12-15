@@ -491,7 +491,7 @@ class InheritedHrEmployee(models.Model):
                 [('employee_id', '=', records.id), ('state', 'in', ['confirm', 'approve'])])])]
 
     # custom for employee and EmployeeID
-    '''def name_get(self):
+    def name_get(self):
         result = []
         for record in self:
             name = record.name or ''
@@ -501,7 +501,7 @@ class InheritedHrEmployee(models.Model):
                 name = "%s [%s]" % (name, id_card_no)
                 # name = "%s [%s]" % (name, record.job_id.name)
             result.append((record.id, name))
-        return result'''
+        return result
 
     # custom for employee and DeviceID
     # def name_get(self):
@@ -515,7 +515,7 @@ class InheritedHrEmployee(models.Model):
     #         result.append((record.id, name))
     #     return result
 
-    """@api.model
+    @api.model
     def _name_search(self, name, args=None, operator='ilike', limit=100, name_get_uid=None, order=None):
         args = args or []
         domain = []
@@ -528,7 +528,7 @@ class InheritedHrEmployee(models.Model):
             #            ('id_card_no', operator, name)]
 
         rec = self._search(expression.AND([domain, args]), limit=limit, access_rights_uid=name_get_uid, order=order)
-        return rec"""
+        return rec
 
     # def name_get(self):
     #     show_designation_flag = self._context.get('show_designation', False)
@@ -969,38 +969,21 @@ class InheritedHrEmployee(models.Model):
                     contrct_obj.state='cancel'
                     rec.contract_created=False
 
-    # @api.model_create_multi
-    # def create(self, vals_list):
-    #     employees = super().create(vals_list)
-    #
-    #     if employees.user_id:
-    #         employees.address_home_id = employees.user_id.partner_id.id
-    #         employees.user_id.partner_id.is_employee = True
-    #         employees.user_id.partner_id.employee_id = employees.id_card_no
-    #         employees.user_id.partner_id.mobile = employees.contact_no
-    #
-    #     return employees
-
-    # @api.model_create_multi
-    # def create(self, vals_list):
-    #     print("vals_list----------", vals_list)
-    #
-    #     for vals in vals_list:
-    #         if 'name' not in vals:
-    #             print("MISSING NAME:", vals)
-    #
-    #     return super().create(vals_list)
-
-    """@api.model_create_multi
+    @api.model_create_multi
     def create(self, vals_list):
+        processed_vals_list = []
         for vals in vals_list:
-            vals.pop('resource_id', None)
-            vals.pop('resource_calendar_id', None)
+            safe_vals = dict(vals)
+            safe_vals.pop('resource_id', None)
+            safe_vals.pop('resource_calendar_id', None)
+            processed_vals_list.append(safe_vals)
 
-        employees = super().create(vals_list)
+        employees = super().create(processed_vals_list)
 
         for employee in employees.filtered('user_id'):
             partner = employee.user_id.partner_id
+            if not partner:
+                continue
             employee.address_home_id = partner.id
             partner.write({
                 'is_employee': True,
@@ -1008,7 +991,7 @@ class InheritedHrEmployee(models.Model):
                 'mobile': employee.contact_no,
             })
 
-        return employees"""
+        return employees
 
 class HREmergencyContacts(models.Model):
     """ Employee Emergency Contacts """

@@ -1,4 +1,5 @@
 from . import attendance_device
+from . import attendance_device_adms
 from . import inherited_hr_employee
 from . import attendance_device_user
 from . import attendance_state

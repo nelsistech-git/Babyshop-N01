@@ -10,7 +10,6 @@
     'maintainer': "Nelsis Tech Limited",
     'website': 'https://nelsistech.com/',
     'depends': [
-        'base',
         'hr',
         'custom_stock',
         'hr_contract',
@@ -18,7 +17,6 @@
         'hr_recruitment',
         'hr_timesheet',
         'custom_common_settings',
-        'crm',
     ],
     'data': [
         'data/hr_resume_data.xml',
@@ -66,7 +64,6 @@
         # 'views/print_badge_wizard_views.xml',
         # 'views/inherited_hr_employee_public.xml',
         'views/inherited_res_partner_inherit_hr_views.xml',
-        'views/crm_lead_view_inherit.xml',
 
     ],
     'license': 'LGPL-3',

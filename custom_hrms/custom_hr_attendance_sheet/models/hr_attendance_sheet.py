@@ -397,7 +397,14 @@ class AttendanceSheet(models.Model):
             [('employee_id.id', '=', employee.id),
              ('attendance_date', '>=', attendance_date_from),
              ('attendance_date', '<=', attendance_date_end)],
-            limit=1)
+            order="check_in ASC", limit=1)
+        # attendances = self.env['hr.attendance'].sudo().search(
+        #     [
+        #         ('employee_id', '=', employee.id),
+        #         ('attendance_date', '=', attendance_date_from),
+        #     ],
+        #     order="check_in asc"
+        # )
 
         for att in attendances:
             check_in = att.check_in

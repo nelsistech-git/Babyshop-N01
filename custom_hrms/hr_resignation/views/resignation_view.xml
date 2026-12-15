@@ -118,7 +118,7 @@
             </field>
         </record>
 
-        <menuitem id="employee_resignation" name="Employee Exit"
+        <menuitem id="employee_resignation" name="HR- Separation"
                   groups="custom_common_settings.group_hr_separation_root_menu"
                   web_icon="hr_resignation,static/description/icon.png"
                   sequence="35"
