@@ -7,7 +7,7 @@
         <field name="inherit_id" ref="account.view_move_form"/>
         <field name="arch" type="xml">
             <field name="to_check" position="after">
-                <field name="fs_dept" invisible="context.get('default_type') not in ('in_receipt','entry')" required="1" attrs="{'readonly': [('state',  '=', 'posted')]}"/>
+                <field name="fs_dept" invisible="context.get('default_type') not in ('in_receipt','entry')" required="1" readonly="state == 'posted'" />
             </field>
         </field>
     </record>

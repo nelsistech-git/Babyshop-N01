@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ============================================================
+         BBBL Letterhead layout (header + footer)
+         Shudhu GRN Receive (incoming picking) report-e use hobe
+         ============================================================ -->
+    <template id="external_layout_bbbl_letterhead">
+
+        <!-- HEADER : letterhead-er header (hubohu same) -->
+        <div class="header" style="border:0; margin:0; padding:0;">
+            <img src="/custom_stock/static/src/img/bbbl_letterhead_header.png"
+                 style="display:block; width:100%; border:0;"/>
+        </div>
+
+        <div class="article o_report_layout_standard"
+             t-att-data-oe-model="o and o._name"
+             t-att-data-oe-id="o and o.id"
+             t-att-data-oe-lang="o and o.env.context.get('lang')">
+            <t t-out="0"/>
+        </div>
+
+        <!-- FOOTER : letterhead-er footer (hubohu same) -->
+        <div class="footer" style="border:0; margin:0; padding:0;">
+            <img src="/custom_stock/static/src/img/bbbl_letterhead_footer.png"
+                 style="display:block; width:164mm; margin:0 auto; border:0;"/>
+        </div>
+    </template>
+
+    <!-- wkhtmltopdf-er jonno bottom margin set korar support (Odoo 17-e default-e nei) -->
+    <template id="report_layout_margin_bottom_support" inherit_id="web.report_layout">
+        <xpath expr="//html" position="attributes">
+            <attribute name="t-att-data-report-margin-bottom">data_report_margin_bottom</attribute>
+        </xpath>
+    </template>
+
+    <!-- ============================================================
+         Delivery slip (Receipts) inherit
+         ============================================================ -->
+    <template id="report_delivery_document_grn_receive" inherit_id="stock.report_delivery_document">
+
+        <!-- 1. Margin settings
+             Header image page-er ekdom upore (spacing = margin_top), letterhead-er motoi.
+             Content (GRN Receive) header-er line theke proy 0.3 inch niche.
+             Footer image-er niche theke gap letterhead-er motoi (~12.4mm) -->
+        <xpath expr="//t[@t-call='web.html_container']" position="inside">
+            <t t-set="data_report_margin_top" t-value="30.7"/>
+            <t t-set="data_report_header_spacing" t-value="30.7"/>
+            <t t-set="data_report_margin_bottom" t-value="24"/>
+        </xpath>
+
+        <!-- 2. Incoming (Receipt) hole letterhead layout, onnyothay standard layout -->
+        <xpath expr="//t[@t-call='web.external_layout']" position="attributes">
+            <attribute name="t-call">{{ 'custom_stock.external_layout_bbbl_letterhead' if o.picking_type_id.code == 'incoming' else 'web.external_layout' }}</attribute>
+        </xpath>
+
+        <!-- 3. Incoming-e standard address block gulo hide -->
+        <xpath expr="//t[@t-set='address']" position="attributes">
+            <attribute name="t-if">o.picking_type_id.code != 'incoming'</attribute>
+        </xpath>
+        <xpath expr="//t[@t-set='information_block']" position="attributes">
+            <attribute name="t-if">o.picking_type_id.code != 'incoming'</attribute>
+        </xpath>
+
+        <!-- 4. Incoming-e boro WH/IN/xxxxx heading hide (GRN No. nicher block-e ashbe) -->
+        <xpath expr="//div[@class='page']/h2" position="attributes">
+            <attribute name="t-if">o.picking_type_id.code != 'incoming'</attribute>
+        </xpath>
+
+        <!-- 5. GRN Receive title + Vendor (left) + Warehouse (right) + GRN No. -->
+        <xpath expr="//div[@class='page']/h2" position="before">
+            <t t-if="o.picking_type_id.code == 'incoming'">
+
+                <style>
+                    .page table.table { border: 1px solid #555; border-collapse: collapse; margin-top: 10px; }
+                    .page table.table th, .page table.table td { border: 1px solid #999; padding: 5px 8px; }
+                    .page table.table thead th { background-color: #e9eef3; color: #2c3e50; border-bottom: 2px solid #555; }
+                </style>
+
+                <div style="text-align:center; margin-bottom:16px; white-space:nowrap;">
+                    <span style="display:inline-block; white-space:nowrap; padding:0 6px 4px 6px; border-bottom:3px solid #1f6f78; color:#2c3e50; font-size:22px; font-weight:bold; letter-spacing:1px;">GRN Receive</span>
+                </div>
+
+                <div class="row" style="margin-bottom:12px;">
+                    <!-- Vendor Address : bam dike -->
+                    <div class="col-6" name="grn_vendor_address">
+                        <t t-if="partner">
+                            <strong>Vendor Address:</strong>
+                            <div t-field="partner.commercial_partner_id"
+                                 t-options='{"widget": "contact", "fields": ["address", "name", "phone", "vat"], "no_marker": True, "phone_icons": True}'/>
+                        </t>
+                    </div>
+                    <!-- Warehouse Address : dan dike -->
+                    <div class="col-5 offset-1" name="grn_warehouse_address">
+                        <t t-if="o.picking_type_id.warehouse_id.partner_id">
+                            <strong>Warehouse Address:</strong>
+                            <div t-field="o.picking_type_id.warehouse_id.partner_id"
+                                 t-options='{"widget": "contact", "fields": ["address", "name", "phone"], "no_marker": True, "phone_icons": True}'/>
+                        </t>
+                    </div>
+                </div>
+
+                <div style="margin-bottom:6px; padding:6px 0; border-top:1px solid #bbb; border-bottom:1px solid #bbb; font-size:15px;">
+                    <strong>GRN No.:</strong> <span t-field="o.name"/>
+                </div>
+
+            </t>
+        </xpath>
+
+        <!-- 6. Signature block (shudhu Receipt-e) -->
+        <xpath expr="//div[@class='page']" position="inside">
+            <t t-if="o.picking_type_id.code == 'incoming'">
+                <div class="row" style="margin-top:70px; page-break-inside:avoid;">
+                    <div class="col-4 text-center">
+                        <div style="margin:0 auto; width:150px; border-top:1px solid #000; padding-top:3px;"><strong>Prepared By</strong></div>
+                    </div>
+                    <div class="col-4 text-center">
+                        <div style="margin:0 auto; width:150px; border-top:1px solid #000; padding-top:3px;"><strong>Checked By</strong></div>
+                    </div>
+                    <div class="col-4 text-center">
+                        <div style="margin:0 auto; width:150px; border-top:1px solid #000; padding-top:3px;"><strong>Approved By</strong></div>
+                    </div>
+                </div>
+            </t>
+        </xpath>
+
+    </template>
+</odoo>

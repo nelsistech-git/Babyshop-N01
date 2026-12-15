@@ -22,10 +22,10 @@
             <field name="arch" type="xml">
                 <form string="Employee Gratuity">
                     <header>
-                         <button name="validate_function" type="object" string="Validate" class="oe_highlight" states="draft"/>
-                         <button name="approve_function" type="object" string="Confirm" class="oe_highlight" states="validate"/>
-                         <button name="cancel_function" type="object" string="Cancel" states="draft,validate"/>
-                         <button name="draft_function" type="object" string="Set to Draft" states="cancel"/>
+                         <button name="validate_function" type="object" string="Validate" class="oe_highlight" invisible="state not in ['draft']" />
+                         <button name="approve_function" type="object" string="Confirm" class="oe_highlight" invisible="state not in ['validate']" />
+                         <button name="cancel_function" type="object" string="Cancel" invisible="state not in ['draft', 'validate']" />
+                         <button name="draft_function" type="object" string="Set to Draft" invisible="state not in ['cancel']" />
 
                          <field name="state" widget="statusbar"   statusbar_visible="draft,validate,approve"/>
                     </header>
@@ -40,7 +40,7 @@
                                             <h2>
                                                 <td>
                                                     <group>
-                                                        <field name ="employee_id"  string="Employee" required="True" attrs="{'readonly': [('state','=','approve')]}"/>
+                                                        <field name ="employee_id"  string="Employee" required="True" readonly="state == 'approve'" />
                                                     </group>
                                                 </td>
                                             </h2>
@@ -48,13 +48,13 @@
                                 </table>
                                 <group>
                                     <group>
-                                        <field name="joined_date" required="True" attrs="{'readonly': [('state','=','approve')]}"/>
+                                        <field name="joined_date" required="True" readonly="state == 'approve'" />
                                         <field name="worked_years"  required="True" readonly="True"/>
-                                        <field name="allowance" states="validate,approve" attrs="{'readonly': [('state','=','approve')]}"/>
+                                        <field name="allowance" readonly="state == 'approve'" invisible="state not in ['validate', 'approve']" />
                                     </group>
                                     <group>
-                                        <field name="last_month_salary"  states="validate,approve" attrs="{'readonly': [('state','=','approve')]}"/>
-                                        <field name="gratuity_amount"  states="approve" readonly="True"/>
+                                        <field name="last_month_salary" readonly="state == 'approve'" invisible="state not in ['validate', 'approve']" />
+                                        <field name="gratuity_amount"  readonly="True" invisible="state not in ['approve']" />
                                     </group>
 
                                 </group>

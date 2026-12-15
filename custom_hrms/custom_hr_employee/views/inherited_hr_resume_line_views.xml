@@ -13,22 +13,22 @@
                     <field name="line_type_name" invisible="1"/>
                     <field name="passing_year" invisible="'experience'.lower() in line_type_name.lower()"/>
 
-                    <field name="exam_year" attrs="{'invisible': ['!',('line_type_name','=ilike','education')]}"/>
-                    <field name="subject_group" attrs="{'invisible': ['!',('line_type_name','=ilike','education')]}"/>
-                    <field name="scholarship" attrs="{'invisible': ['!',('line_type_name','=ilike','education')]}"/>
+                    <field name="exam_year" invisible="not ((line_type_name and line_type_name.lower() == 'education'))" />
+                    <field name="subject_group" invisible="not ((line_type_name and line_type_name.lower() == 'education'))" />
+                    <field name="scholarship" invisible="not ((line_type_name and line_type_name.lower() == 'education'))" />
 
 <!--                    Technical Qualifications-->
-                         <field name="country_name" attrs="{'invisible': ['|',('line_type_name','=ilike','education'),('line_type_name','=ilike','experience')]}"/>
-                         <field name="qualification_gained" attrs="{'invisible': ['|',('line_type_name','=ilike','education'),('line_type_name','=ilike','experience')]}"/>
+                         <field name="country_name" invisible="(line_type_name and line_type_name.lower() == 'education') or (line_type_name and line_type_name.lower() == 'experience')" />
+                         <field name="qualification_gained" invisible="(line_type_name and line_type_name.lower() == 'education') or (line_type_name and line_type_name.lower() == 'experience')" />
 
 <!--                    Job experience-->
-                    <field name="designation" attrs="{'invisible': ['!',('line_type_name','=ilike','experience')]}"/>
-                    <field name="salary_starting" attrs="{'invisible': ['!',('line_type_name','=ilike','experience')]}"/>
-                    <field name="salary_present" attrs="{'invisible': ['!',('line_type_name','=ilike','experience')]}"/>
-                    <field name="salary_leaving" attrs="{'invisible': ['!',('line_type_name','=ilike','experience')]}"/>
-                    <field name="supervisor_details" attrs="{'invisible': ['!',('line_type_name','=ilike','experience')]}"/>
-                    <field name="achievements" attrs="{'invisible': ['!',('line_type_name','=ilike','experience')]}"/>
-                    <field name="job_leave_reason" attrs="{'invisible': ['!',('line_type_name','=ilike','experience')]}"/>
+                    <field name="designation" invisible="not ((line_type_name and line_type_name.lower() == 'experience'))" />
+                    <field name="salary_starting" invisible="not ((line_type_name and line_type_name.lower() == 'experience'))" />
+                    <field name="salary_present" invisible="not ((line_type_name and line_type_name.lower() == 'experience'))" />
+                    <field name="salary_leaving" invisible="not ((line_type_name and line_type_name.lower() == 'experience'))" />
+                    <field name="supervisor_details" invisible="not ((line_type_name and line_type_name.lower() == 'experience'))" />
+                    <field name="achievements" invisible="not ((line_type_name and line_type_name.lower() == 'experience'))" />
+                    <field name="job_leave_reason" invisible="not ((line_type_name and line_type_name.lower() == 'experience'))" />
 
 <!--                    attrs="{'invisible': [('line_type_id','=','Experience')]}"-->
                 </xpath>
@@ -53,16 +53,16 @@
             <field name="arch" type="xml">
                 <xpath expr="//field[@name='resume_line_ids']" position="inside">
                     <field name="duration"/>
-                    <field name="passing_year" attrs="{'invisible': [('line_type_id','=',1)]}"/>
+                    <field name="passing_year" invisible="line_type_id == 1" />
                     <field name="institute_id"/>
-                    <field name="result" attrs="{'invisible': [('line_type_id','=',1)]}"/>
+                    <field name="result" invisible="line_type_id == 1" />
                     <field name="designation"/>
 <!--                    attrs="{'invisible': [('line_type_id','=','Experience')]}"-->
                 </xpath>
 
                 <xpath expr="//field[@name='line_type_id']" position="after">
                     <field name="institute_id"/>
-                    <field name="result" attrs="{'invisible': [('line_type_id','=',1)]}"/>
+                    <field name="result" invisible="line_type_id == 1" />
 <!--                    attrs="{'invisible': [('line_type_id','=','1')]}"-->
 <!--                    <field name="parent_id" options="{'no_open': True, 'no_create': 1, 'no_create_edit': 1}"/>-->
                 </xpath>

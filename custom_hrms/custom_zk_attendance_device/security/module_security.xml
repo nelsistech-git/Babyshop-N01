@@ -1,9 +1,9 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version='1.0' encoding='UTF-8'?>
 <odoo>
-    <data>
+<data>
     	<record id="group_attendance_devices_manager" model="res.groups">
 	        <field name="name">Attendance Device Manager</field>
-	        <field name="category_id" ref="base.module_category_usability" />
+	        <field name="category_id" ref="base.module_category_usability"/>
 	        <field name="comment">The users in this group will have full access rights to attendance devices and their data.</field>
     	</record>
 
@@ -12,7 +12,8 @@
 	    </record>
     </data>
 
-	<record model="res.groups" id="group_attendance_list_viewer">
+	<data>
+<record model="res.groups" id="group_attendance_list_viewer">
        <field name="name">Attendance List Viewer</field>
     </record>
 
@@ -37,13 +38,13 @@
     <!-- User Group -->
     <record id="group_emp_shifting_user" model="res.groups">
         <field name="name">User</field>
-        <field name="category_id" ref="category_emp_shift_management" />
+        <field name="category_id" ref="category_emp_shift_management"/>
         <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
     </record>
     <!-- Manager Group -->
     <record id="group_emp_shifting_administrator" model="res.groups">
         <field name="name">Administrator</field>
-        <field name="category_id" ref="category_emp_shift_management" />
+        <field name="category_id" ref="category_emp_shift_management"/>
         <field name="implied_ids" eval="[(4, ref('custom_zk_attendance_device.group_emp_shifting_user'))]"/>
     </record>
 
@@ -113,4 +114,5 @@
         <field name="category_id" ref="custom_common_settings.root_menu_access_group_category"/>
     </record>
 
+</data>
 </odoo>

@@ -1,6 +1,7 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='UTF-8'?>
 <odoo>
-    <record id="hr_appraisal.group_hr_appraisal_user" model="res.groups">
+<data>
+<record id="hr_appraisal.group_hr_appraisal_user" model="res.groups">
         <field name="name">Officer: Access all appraisals</field>
         <field name="category_id" ref="base.module_category_human_resources_appraisals"/>
         <field name="implied_ids" eval="[(4, ref('hr.group_hr_user'))]"/>
@@ -17,7 +18,8 @@
         <field name="groups_id" eval="[(4,ref('hr_appraisal.group_hr_appraisal_manager'))]"/>
     </record>
 
-    <data noupdate="1">
+    </data>
+<data noupdate="1">
 
     <record id="hr_appraisal_all_rule" model="ir.rule">
         <field name="name">All Appraisal</field>
