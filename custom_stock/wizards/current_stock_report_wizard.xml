@@ -38,12 +38,13 @@
             <field name="target">new</field>
         </record>
 
-        <report id="current_stock_report"
-                model="current.stock.report.wizard"
-			    string="Current Stock Report"
-                name="custom_stock.current_stock_report_qweb"
-			    file="custom_stock.current_stock_report_qweb"
-                report_type="qweb-pdf" />
+        <record id="current_stock_report" model="ir.actions.report">
+            <field name="name">Current Stock Report</field>
+            <field name="model">current.stock.report.wizard</field>
+            <field name="report_type">qweb-pdf</field>
+            <field name="report_name">custom_stock.current_stock_report_qweb</field>
+            <field name="report_file">custom_stock.current_stock_report_qweb</field>
+        </record>
 		
         <menuitem id="menu_current_stock_report_wizard"
               name="Current Stock Report"
