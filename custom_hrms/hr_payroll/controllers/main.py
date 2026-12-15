@@ -5,7 +5,10 @@ import io
 import re
 
 from PyPDF2 import  PdfFileReader, PdfFileWriter
-from PyPDF2 import PdfReader
+try:
+    from PyPDF2 import PdfReader
+except ImportError:
+    from PyPDF2 import PdfFileReader as PdfReader
 
 from odoo.http import request, route, Controller
 from odoo.tools.safe_eval import safe_eval
